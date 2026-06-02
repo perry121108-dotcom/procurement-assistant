@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.local
+.DS_Store
+.vite/
+
+# design reference bundle (kept locally, not part of app source)
+design_handoff_procurement_assistant-*.zip

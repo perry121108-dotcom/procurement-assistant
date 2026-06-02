@@ -27,16 +27,15 @@ describe('buildReportRows', () => {
 });
 
 describe('buildWorkbook', () => {
-  const wb = buildWorkbook(rows);
-  const ws = wb.getWorksheet('W23週報');
-
-  it('writes a 9-column header row', () => {
+  it('writes a 9-column header row', async () => {
+    const ws = (await buildWorkbook(rows)).getWorksheet('W23週報');
     expect(REPORT_HEADERS).toHaveLength(9);
     expect(ws?.getRow(1).getCell(1).value).toBe('品牌');
     expect(ws?.getRow(1).getCell(9).value).toBe('備註 / 本週更新');
   });
 
-  it('tints the overdue first task row light-red', () => {
+  it('tints the overdue first task row light-red', async () => {
+    const ws = (await buildWorkbook(rows)).getWorksheet('W23週報');
     const fill = ws?.getRow(2).getCell(1).fill as { type?: string; fgColor?: { argb?: string } };
     expect(fill?.type).toBe('pattern');
     expect(fill?.fgColor?.argb).toBe('FFFFC7CE');

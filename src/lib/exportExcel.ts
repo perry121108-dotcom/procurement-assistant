@@ -1,4 +1,4 @@
-import ExcelJS from 'exceljs';
+import type * as ExcelJSNS from 'exceljs';
 import type { Project } from '../types';
 import { statusLabel } from '../data/status';
 import { buildReminders, flattenTasks, type ReminderOptions } from './reminders';
@@ -55,21 +55,27 @@ function rowValues(r: ReportRow): string[] {
   return [r.brand, r.project, r.code, r.stage, r.task, r.status, r.completionDate, r.triggerDate, r.remark];
 }
 
-function styleHeader(row: ExcelJS.Row): void {
+/** Lazy-load exceljs so it is split into its own chunk, fetched only on export. */
+async function loadExcel() {
+  return import('exceljs');
+}
+
+function styleHeader(row: ExcelJSNS.Row): void {
   row.eachCell((cell) => {
     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: HEADER_ARGB } };
     cell.font = { color: { argb: 'FFFFFFFF' }, bold: true };
   });
 }
 
-function fillRow(row: ExcelJS.Row, argb: string): void {
+function fillRow(row: ExcelJSNS.Row, argb: string): void {
   row.eachCell((cell) => {
     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb } };
   });
 }
 
 /** Build a styled .xlsx workbook; overdue rows are tinted light-red. */
-export function buildWorkbook(rows: ReportRow[]): ExcelJS.Workbook {
+export async function buildWorkbook(rows: ReportRow[]): Promise<ExcelJSNS.Workbook> {
+  const ExcelJS = await loadExcel();
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet(SHEET_NAME);
   styleHeader(ws.addRow(REPORT_HEADERS));
@@ -85,7 +91,7 @@ export function buildWorkbook(rows: ReportRow[]): ExcelJS.Workbook {
 
 /** Browser download of the current board as a real .xlsx workbook. */
 export async function downloadWeeklyReport(projects: Project[], opts: ReminderOptions): Promise<void> {
-  const wb = buildWorkbook(buildReportRows(projects, opts));
+  const wb = await buildWorkbook(buildReportRows(projects, opts));
   const buf = await wb.xlsx.writeBuffer();
   const blob = new Blob([buf], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

@@ -92,7 +92,8 @@
   `App` 持有 query/reminderLeadDays(可變)/leadTimeParams 並存入 Store；Dashboard 表格吃 filterBoard 結果。
   測試新增 search/notifications 並擴充 store（leadTimeParams round-trip）。幾何：純函式以 map/filter helper 守 depth≤4。
 
-> 技術債（暫緩）：exceljs 改 `import()` 動態載入以縮小主 bundle，安排於 B7 之後。
+- [x] ARCH_PLAN phase-5-bundle: exceljs 改 `await import('exceljs')` 動態載入（`buildWorkbook` 轉 async），
+  從主 bundle 拆出獨立 chunk，僅匯出時載入。更新 exportExcel 測試為 async。
 
 ### Phase 6 — 後端升級（P2）
 - [ ] **B11** Node+TS + SQLite + Prisma 實作 PDF 三表（Project / Project_Task / System_Reminder）

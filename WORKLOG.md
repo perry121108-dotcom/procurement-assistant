@@ -1,6 +1,6 @@
 # WORKLOG
 
-## 2026-06-02T12:55:54.043Z — Builder: 採購助理前端 — Phase 5 B7（專案/階段/任務完整 CRUD）
+## 2026-06-02T12:59:55.224Z — Builder: 採購助理前端 — exceljs 動態載入(bundle 拆分)
 
 - **角色**：Builder
 - next_role: Tester
@@ -37,11 +37,34 @@ RUN  v1.6.1 D:/採購助理
  ✓ tests/stats.test.ts > aggregateStats > sums counters across all projects
  ✓ tests/stats.test.ts > aggregateStats > computes a whole-portfolio completion percentage
  ✓ tests/stats.test.ts > aggregateStats > is zero-safe with no projects
+ ✓ tests/store.test.ts > serialize / deserialize > round-trips a persisted state
+ ✓ tests/store.test.ts > serialize / deserialize > round-trips lead-time params
+ ✓ tests/store.test.ts > serialize / deserialize > returns null on malformed JSON
+ ✓ tests/store.test.ts > serialize / deserialize > returns null on a version mismatch
+ ✓ tests/store.test.ts > serialize / deserialize > defaults reminderLeadDays when the field is missing
  ✓ tests/search.test.ts > filterBoard > returns every project for an empty query
  ✓ tests/search.test.ts > filterBoard > keeps a whole project when it matches by tag
  ✓ tests/search.test.ts > filterBoard > narrows to only matching tasks when the project itself does not match
  ✓ tests/search.test.ts > filterBoard > matches against remark text and is case-insensitive
  ✓ tests/search.test.ts > filterBoard > returns an empty list when nothing matches
+ ✓ tests/reminders.test.ts > computeTriggerDate > is completion date plus lead days
+ ✓ tests/reminders.test.ts > classifyReminder > flags a past trigger as overdue
+ ✓ tests/reminders.test.ts > classifyReminder > flags today as dueSoon
+ ✓ tests/reminders.test.ts > classifyReminder > flags within the lead window as dueSoon
+ ✓ tests/reminders.test.ts > classifyReminder > flags beyond the window as upcoming
+ ✓ tests/reminders.test.ts > buildReminders > excludes tasks without dates
+ ✓ tests/reminders.test.ts > buildReminders > sorts by trigger date ascending
+ ✓ tests/reminders.test.ts > buildReminders > computes daysUntil and class
+ ✓ tests/projects.test.ts > setTaskStatus > updates the targeted task status
+ ✓ tests/projects.test.ts > setTaskStatus > stamps completionDate=today when completing an undated task
+ ✓ tests/projects.test.ts > setTaskStatus > does not overwrite an existing completionDate
+ ✓ tests/projects.test.ts > setTaskStatus > does not mutate the original projects array
+ ✓ tests/projects.test.ts > setTaskStatus > leaves other projects untouched by identity
+ ✓ tests/projects.test.ts > remark / completion date / lead time setters > updates the targeted task remark
+ ✓ tests/projects.test.ts > remark / completion date / lead time setters > sets a completion date explicitly
+ ✓ tests/projects.test.ts > remark / completion date / lead time setters > clamps negative lead time to zero
+ ✓ tests/projects.test.ts > makeProject > seeds a new project with the standard stage template
+ ✓ tests/projects.test.ts > makeProject > falls back to a default accent colour
  ✓ tests/calendar.test.ts > buildMonthCells > pads leading blanks to the first weekday (June 2026 starts Monday)
  ✓ tests/calendar.test.ts > buildMonthCells > produces a grid whose length is a multiple of 7
  ✓ tests/calendar.test.ts > buildMonthCells > contains all 30 days of June
@@ -62,29 +85,6 @@ RUN  v1.6.1 D:/採購助理
  ✓ tests/notifications.test.ts > buildNotifications > surfaces overdue and dueSoon but not upcoming reminders
  ✓ tests/notifications.test.ts > buildNotifications > includes an overdue alert
  ✓ tests/notifications.test.ts > buildNotifications > widens with a larger reminder window
- ✓ tests/store.test.ts > serialize / deserialize > round-trips a persisted state
- ✓ tests/store.test.ts > serialize / deserialize > round-trips lead-time params
- ✓ tests/store.test.ts > serialize / deserialize > returns null on malformed JSON
- ✓ tests/store.test.ts > serialize / deserialize > returns null on a version mismatch
- ✓ tests/store.test.ts > serialize / deserialize > defaults reminderLeadDays when the field is missing
- ✓ tests/reminders.test.ts > computeTriggerDate > is completion date plus lead days
- ✓ tests/reminders.test.ts > classifyReminder > flags a past trigger as overdue
- ✓ tests/reminders.test.ts > classifyReminder > flags today as dueSoon
- ✓ tests/reminders.test.ts > classifyReminder > flags within the lead window as dueSoon
- ✓ tests/reminders.test.ts > classifyReminder > flags beyond the window as upcoming
- ✓ tests/reminders.test.ts > buildReminders > excludes tasks without dates
- ✓ tests/reminders.test.ts > buildReminders > sorts by trigger date ascending
- ✓ tests/reminders.test.ts > buildReminders > computes daysUntil and class
- ✓ tests/projects.test.ts > setTaskStatus > updates the targeted task status
- ✓ tests/projects.test.ts > setTaskStatus > stamps completionDate=today when completing an undated task
- ✓ tests/projects.test.ts > setTaskStatus > does not overwrite an existing completionDate
- ✓ tests/projects.test.ts > setTaskStatus > does not mutate the original projects array
- ✓ tests/projects.test.ts > setTaskStatus > leaves other projects untouched by identity
- ✓ tests/projects.test.ts > remark / completion date / lead time setters > updates the targeted task remark
- ✓ tests/projects.test.ts > remark / completion date / lead time setters > sets a completion date explicitly
- ✓ tests/projects.test.ts > remark / completion date / lead time setters > clamps negative lead time to zero
- ✓ tests/projects.test.ts > makeProject > seeds a new project with the standard stage template
- ✓ tests/projects.test.ts > makeProject > falls back to a default accent colour
  ✓ tests/focus.test.ts > buildDailyFocus > includes followup, overdue and dueSoon but not upcoming
  ✓ tests/focus.test.ts > buildDailyFocus > orders overdue before dueSoon before followup
  ✓ tests/focus.test.ts > buildDailyFocus > is empty when nothing is pending
@@ -98,10 +98,10 @@ RUN  v1.6.1 D:/採購助理
 
  Test Files  11 passed (11)
       Tests  74 passed (74)
-   Start at  20:55:52
-   Duration  892ms (transform 389ms, setup 0ms, collect 1.02s, tests 49ms, environment 2ms, prepare 1.44s)
+   Start at  20:59:53
+   Duration  831ms (transform 448ms, setup 1ms, collect 820ms, tests 300ms, environment 2ms, prepare 1.53s)
 
-shadow_token: 8902d3bf41ee4cb59b1a0dae8d6a8fa899ec76ab35a5d72ae7499c3ba5cd2b5a
+shadow_token: 8cb7d475e0976c4a7c9f9a9a5873bcde3071f386f9798da94b0c7d11820e39b2
 ```
 
-> Phase 14 shadow_token 綁定當前 HEAD SHA（193c2e7272a0…）＋分鐘時戳＋6 個變更原始碼檔的 sha256 指紋。
+> Phase 14 shadow_token 綁定當前 HEAD SHA（1d9a6e668848…）＋分鐘時戳＋2 個變更原始碼檔的 sha256 指紋。

@@ -1,0 +1,270 @@
+{
+  "phase": "PM",
+  "spec_id": "procurement-assistant",
+  "generated_at": "2026-06-02",
+  "next_role": "Architect",
+  "product_thesis": "消除『追蹤進度』與『登記週報』脫鉤造成的雙重輸入與漏追蹤。核心價值鏈：單一即時看板 → 狀態變更自動推算追蹤日(防呆提醒) → 一鍵由現況產生真實 Excel 週報。任何不直接強化這條鏈的需求都降級。",
+  "prioritization_method": "Value(對核心價值鏈的貢獻) × 對立 Effort/Risk。錨點=資料一致性 + 防呆提醒 + 真實一鍵週報。先以 localStorage 驗證領域模型，模型穩定後再升級後端 DB，避免過早投入 migration。",
+  "current_state": {
+    "done_phase2_frontend": [
+      "React+Vite+TS+Tailwind 三畫面到位、agent-core 五閘全綠",
+      "記憶體 CRUD：狀態下拉、備註雙擊、新增專案、今日焦點跳轉、Toast",
+      "純函式分層 src/lib 並有 25 案 vitest"
+    ],
+    "gaps_vs_pdf_vision": [
+      "G1 無持久化：重整即失資料",
+      "G2 無提醒引擎：Task 缺 completion_date / lead_time_days，未實作 Trigger=Completion+LeadTime",
+      "G3 今日焦點僅看 status==followup，非真正『逾期/即將到期』運算",
+      "G4 行事曆為靜態 mock，未由任務/提醒衍生",
+      "G5 匯出為假 .xls(HTML table)，非真實 XLSX，無逾期淺紅標記",
+      "G6 時效參數未持久化、未接入提醒引擎",
+      "G7 無後端/DB(PDF 三表)、無 server 端週報",
+      "G8 搜尋框、通知鈴為裝飾，未實作",
+      "G9 專案/階段/任務僅能新增專案，無編輯名稱/增刪任務/刪除專案",
+      "G10 單一硬編使用者，無認證/多人"
+    ]
+  },
+  "backlog": [
+    {
+      "id": "B1",
+      "title": "任務日期模型(completion_date / lead_time_days / 衍生 trigger_date)",
+      "priority": "P0",
+      "value": "high",
+      "effort": "M",
+      "phase": "Phase 3",
+      "depends_on": [],
+      "addresses": ["G2"],
+      "acceptance_criteria": [
+        "Task 型別新增 completionDate?:string(YYYY-MM-DD) 與 leadTimeDays?:number",
+        "狀態改為 done/received 時，若無 completionDate 預設為注入的『今天』且可編輯",
+        "npm run build exit=0；新增 date 模型測試於 npm test 全綠"
+      ]
+    },
+    {
+      "id": "B2",
+      "title": "提醒引擎純函式 src/lib/reminders.ts",
+      "priority": "P0",
+      "value": "high",
+      "effort": "M",
+      "phase": "Phase 3",
+      "depends_on": ["B1"],
+      "addresses": ["G2", "G3"],
+      "acceptance_criteria": [
+        "computeTriggerDate(completionDate, leadTimeDays) 回傳 completion+lead 的日期(date-only,可注入 today)",
+        "buildReminders(projects, leadTimeConfig, reminderLeadDays, today) 產出含 overdue/upcoming 分類之清單",
+        "vitest 證明 Trigger=Completion+LeadTime 與逾期/即將到期分類；today 可注入"
+      ]
+    },
+    {
+      "id": "B3",
+      "title": "localStorage 持久化(可抽換 Store 介面)",
+      "priority": "P0",
+      "value": "high",
+      "effort": "S",
+      "phase": "Phase 3",
+      "depends_on": ["B1"],
+      "addresses": ["G1", "G6"],
+      "acceptance_criteria": [
+        "定義 Store 介面(load/save projects + leadTimeConfig + reminderDays)，預設實作為 localStorage",
+        "serialize/deserialize 為純函式並有 round-trip 測試",
+        "重整頁面後狀態保留(手動驗收 + 純函式測試)"
+      ]
+    },
+    {
+      "id": "B4",
+      "title": "今日焦點改由提醒引擎驅動",
+      "priority": "P0",
+      "value": "high",
+      "effort": "S",
+      "phase": "Phase 3",
+      "depends_on": ["B2"],
+      "addresses": ["G3"],
+      "acceptance_criteria": [
+        "Daily Focus 來源 = followup ∪ 逾期 ∪ (≤reminderDays 即將到期)",
+        "selector 純函式有測試覆蓋邊界(剛好到期/已逾期/未到期)"
+      ]
+    },
+    {
+      "id": "B5",
+      "title": "真實 XLSX 匯出(SheetJS)含逾期淺紅標記",
+      "priority": "P0",
+      "value": "high",
+      "effort": "M",
+      "phase": "Phase 4",
+      "depends_on": ["B1", "B2"],
+      "addresses": ["G5"],
+      "acceptance_criteria": [
+        "以 xlsx 套件輸出 .xlsx，欄位依 PDF：品牌/專案/編號/階段/任務/狀態/完成日/追蹤日/備註",
+        "逾期任務該列底色淺紅；表頭樣式",
+        "buildWorkbook 純函式測試斷言 sheet 結構與逾期列標記；下載已接線"
+      ]
+    },
+    {
+      "id": "B6",
+      "title": "行事曆由資料衍生(任務追蹤日 + 提醒)",
+      "priority": "P1",
+      "value": "med",
+      "effort": "M",
+      "phase": "Phase 4",
+      "depends_on": ["B2"],
+      "addresses": ["G4"],
+      "acceptance_criteria": [
+        "事件由 task.triggerDate / 里程碑 + reminders 依 ISO 日期彙整",
+        "tasksToEvents selector 有測試；當月正確落點"
+      ]
+    },
+    {
+      "id": "B7",
+      "title": "專案/階段/任務完整 CRUD(reducer)",
+      "priority": "P1",
+      "value": "med",
+      "effort": "M",
+      "phase": "Phase 5",
+      "depends_on": ["B3"],
+      "addresses": ["G9"],
+      "acceptance_criteria": [
+        "可編輯專案/任務名稱、增刪任務與階段、刪除專案",
+        "所有變更為不可變 reducer 純函式並有測試"
+      ]
+    },
+    {
+      "id": "B8",
+      "title": "搜尋功能(過濾專案/任務)",
+      "priority": "P1",
+      "value": "med",
+      "effort": "S",
+      "phase": "Phase 5",
+      "depends_on": [],
+      "addresses": ["G8"],
+      "acceptance_criteria": ["filterBoard(query) 純函式測試；UI 即時過濾"]
+    },
+    {
+      "id": "B9",
+      "title": "通知中心(鈴鐺)由提醒衍生",
+      "priority": "P1",
+      "value": "low",
+      "effort": "S",
+      "phase": "Phase 5",
+      "depends_on": ["B2"],
+      "addresses": ["G8"],
+      "acceptance_criteria": ["鈴鐺未讀數 = 逾期+即將到期數；點擊展開清單"]
+    },
+    {
+      "id": "B10",
+      "title": "時效參數接入引擎並持久化",
+      "priority": "P1",
+      "value": "med",
+      "effort": "S",
+      "phase": "Phase 5",
+      "depends_on": ["B2", "B3"],
+      "addresses": ["G6"],
+      "acceptance_criteria": [
+        "各階段類型 leadTimeDays 映射至對應任務，餵入 buildReminders",
+        "儲存後持久化、重整保留；映射函式有測試"
+      ]
+    },
+    {
+      "id": "B11",
+      "title": "後端骨架：Node+TS + SQLite + Prisma 實作 PDF 三表",
+      "priority": "P2",
+      "value": "high",
+      "effort": "L",
+      "phase": "Phase 6",
+      "depends_on": ["B1", "B2"],
+      "addresses": ["G7"],
+      "acceptance_criteria": [
+        "Project / Project_Task / System_Reminder schema 與 PDF 一致，migration 可執行",
+        "REST CRUD 與 status 變更觸發 System_Reminder 寫入；後端測試全綠",
+        "前後端共用 TS 型別"
+      ]
+    },
+    {
+      "id": "B12",
+      "title": "前端改接 API(取代 localStorage Store)",
+      "priority": "P2",
+      "value": "high",
+      "effort": "M",
+      "phase": "Phase 6",
+      "depends_on": ["B11", "B3"],
+      "addresses": ["G7"],
+      "acceptance_criteria": ["Store 介面換成 REST client；status/remark 樂觀更新 PATCH；整合測試綠"]
+    },
+    {
+      "id": "B13",
+      "title": "Server 端週報匯出(exceljs)含逾期格式",
+      "priority": "P2",
+      "value": "med",
+      "effort": "M",
+      "phase": "Phase 6",
+      "depends_on": ["B11"],
+      "addresses": ["G5", "G7"],
+      "acceptance_criteria": ["GET /report/weekly 回傳 xlsx，逾期淺紅；端點測試斷言內容"]
+    },
+    {
+      "id": "B14",
+      "title": "認證 / 多使用者",
+      "priority": "P2",
+      "value": "med",
+      "effort": "L",
+      "phase": "Phase 6",
+      "depends_on": ["B11"],
+      "addresses": ["G10"],
+      "acceptance_criteria": ["登入流程；owner 綁真實使用者；授權測試"]
+    },
+    {
+      "id": "B15",
+      "title": "部署 + agent-core CI 閘口上線",
+      "priority": "P2",
+      "value": "med",
+      "effort": "M",
+      "phase": "Phase 7",
+      "depends_on": ["B12"],
+      "addresses": [],
+      "acceptance_criteria": ["CI 跑 agent-core check 綠；FE 靜態托管、BE node 托管產出可用 URL"]
+    }
+  ],
+  "roadmap": [
+    {
+      "phase": "Phase 3 — 領域強化與持久化(P0)",
+      "goal": "讓核心防呆迴圈真正成立：日期模型 + 提醒引擎 + 持久化 + 真焦點",
+      "items": ["B1", "B2", "B3", "B4"],
+      "exit_criteria": "重整不失資料；狀態變更自動產生正確追蹤日與焦點；npm test/build 綠；agent-core check 綠"
+    },
+    {
+      "phase": "Phase 4 — 真實週報與資料化行事曆(P0/P1)",
+      "goal": "把『一鍵真實 Excel 週報』與『資料驅動行事曆』補齊",
+      "items": ["B5", "B6"],
+      "exit_criteria": "匯出為合格 .xlsx 且逾期淺紅；行事曆事件來自任務/提醒"
+    },
+    {
+      "phase": "Phase 5 — 編輯完整性與次要 UX(P1)",
+      "goal": "日常可長期使用：完整 CRUD、搜尋、通知、時效接入",
+      "items": ["B7", "B8", "B9", "B10"],
+      "exit_criteria": "可全量編輯看板；搜尋/通知/時效參數實際運作"
+    },
+    {
+      "phase": "Phase 6 — 後端升級(P2)",
+      "goal": "以 PDF 三表 schema 取代 localStorage，server 端報表與多人",
+      "items": ["B11", "B12", "B13", "B14"],
+      "exit_criteria": "資料落 DB、API 驅動 UI、server 週報、登入"
+    },
+    {
+      "phase": "Phase 7 — 部署與 CI(P2)",
+      "goal": "上線並讓治理閘口在雲端 CI 常駐",
+      "items": ["B15"],
+      "exit_criteria": "可存取的部署 URL + CI 綠"
+    }
+  ],
+  "risks": [
+    "領域模型(日期)變動成本高 → Architect 階段先凍結 Task/Reminder 型別再開工",
+    "localStorage→後端遷移成本 → 以 Store 介面隔離，B3 即定義抽象",
+    "時區造成追蹤日偏移 → 一律 date-only 純函式、today 可注入避免測試 flaky",
+    "SheetJS 體積/授權 → 可改 exceljs；前端先 SheetJS、後端用 exceljs"
+  ],
+  "assumptions": [
+    "FE 階段單一使用者，多人延後至 Phase 6",
+    "維持桌面專用、React+Vite+TS+Tailwind；後端採 Node+TS 以共用型別",
+    "『今天』以系統日為準(現種子資料情境為 2026-06-02)，並設計為可注入",
+    "延續使用者先前決策『先做前端』，後端排在模型驗證之後"
+  ]
+}

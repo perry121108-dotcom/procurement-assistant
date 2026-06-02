@@ -2,5 +2,13 @@
   "bootstrap": {
     "spec_version": "0.5.0",
     "bootstrapped_at": "2026-06-02T11:35:00.804Z"
+  },
+  "latest_compiled_payload": {
+    "compiled_at": "2026-06-02T12:31:39.819Z",
+    "gate_role": "Builder",
+    "source_section": "2026-06-02T12:31:39.499Z — Builder: 採購助理前端 — Phase 2–3 累積交付（領域模型 + 提醒引擎 + 持久化）",
+    "next_role": "Tester",
+    "prompts_directory_path": "prompts",
+    "evidence_log_chars": 5003
   }
 }

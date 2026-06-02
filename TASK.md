@@ -6,8 +6,8 @@
 ## Phase 1 — Project Bootstrap
 
 - [x] **T1** 透過 `agent-core init` 完成治理層注入
-- [/] **T2** 在 `WORKLOG.md` 補上首次任務的 `<Execution_Evidence>`
-- [ ] **T3** 執行 `agent-core check` 驗證強型別不變式
+- [x] **T2** 在 `WORKLOG.md` 補上首次任務的 `<Execution_Evidence>`
+- [x] **T3** 執行 `agent-core check` 驗證強型別不變式（PASS role=Builder next=Tester）
 
 ## Phase 2 — 採購助理前端 (React + Vite + TS + Tailwind)
 
@@ -15,10 +15,10 @@
 資料先放記憶體（`src/data/seed.ts`），後端 / DB / XLSX 匯出依 `scheme_one_proposal.pdf` 留待後續 Phase。
 
 ### Acceptance Criteria
-- [ ] **AC1** `npm run build`（`tsc -b` + `vite build`）exit=0
-- [ ] **AC2** `npm test`（vitest）純邏輯測試全綠：projectStats / 行事曆網格 / 週報列展平
-- [ ] **AC3** 三畫面到位：專案儀表板（統計卡＋追蹤表＋今日焦點）、整合行事曆、時效參數設定
-- [ ] **AC4** 互動：狀態下拉即時更新、備註雙擊編輯、新增專案、今日焦點跳轉高亮、匯出週報
+- [x] **AC1** `npm run build`（`tsc --noEmit` + `vite build`）exit=0
+- [x] **AC2** `npm test`（vitest）純邏輯測試全綠：25 案（stats / calendar / exportExcel / projects）
+- [x] **AC3** 三畫面到位：專案儀表板（統計卡＋追蹤表＋今日焦點）、整合行事曆、時效參數設定
+- [x] **AC4** 互動：狀態下拉即時更新、備註雙擊編輯、新增專案、今日焦點跳轉高亮、匯出週報
 
 ### ARCH_PLAN (Intent Gate 前置設計錨定)
 
@@ -31,3 +31,46 @@
   `App.tsx` 持有 projects/view/toast/modal/highlight 記憶體狀態與 setStatus/setRemark/createProject/exportExcel/jumpTo handler。
   測試置於 `tests/`，僅覆蓋 `lib/` 純函式（node 環境，免 jsdom）。
   幾何約束：邏輯放 `.ts`（巢深≤4、區塊≤60 有效行），JSX 放 `.tsx`。
+
+---
+
+## PM Roadmap（PM 評估排序，詳見 `shared/pm_out.json`）
+
+> 優先序原則：錨定核心價值鏈「資料一致性 → 防呆提醒 → 一鍵真實週報」。
+> 以 localStorage 先驗證領域模型，模型穩定後再升級後端 DB。
+> 下列 Phase 開工時，由 Architect/Builder 補上對應 `- [x] ARCH_PLAN`。
+
+### Phase 3 — 領域強化與持久化（P0）
+讓核心防呆迴圈真正成立。
+- [x] **B1** 任務日期模型 `completionDate` / `leadTimeDays` / 衍生 `triggerDate`
+- [x] **B2** 提醒引擎純函式 `src/lib/reminders.ts`（`Trigger = Completion + LeadTime`，today 可注入）
+- [x] **B3** localStorage 持久化（抽象 `Store` 介面，serialize round-trip 測試）
+- [x] **B4** 今日焦點改由引擎驅動（followup ∪ 逾期 ∪ 即將到期）
+- AC：重整不失資料；狀態變更自動推算追蹤日；`npm test`/`npm run build` 綠；`agent-core check` 綠
+
+- [x] ARCH_PLAN phase-3-domain: 依 `shared/architect_out.json` 凍結契約實作 Phase 3 —
+  新增 `src/lib/dates.ts`（date-only，today 注入）、`src/lib/reminders.ts`（`computeTriggerDate`/`classifyReminder`/`buildReminders`）、
+  `src/lib/focus.ts`（`buildDailyFocus`，followup∪overdue∪dueSoon、taskId 去重、優先序 overdue>dueSoon>followup）、
+  `src/lib/store.ts`（`Store` 介面＋`serialize`/`deserialize`＋localStorage 實作）；
+  擴充 `src/types.ts`（Task.completionDate/leadTimeDays、Reminder/FocusEntry/PersistedState）、
+  `src/data/seed.ts`（補 demo 日期）、`src/lib/projects.ts`（`setTaskStatus` 加 today 參數並自動補 completionDate、新增 setTaskCompletionDate/LeadTime）、
+  `src/views/board/DailyFocus.tsx`（改用 buildDailyFocus）、`src/App.tsx`（store 載入/寫回、today 注入）。
+  測試新增 dates/reminders/focus/store 並更新 projects。幾何約束：純函式以 flatMap/helper 拆解避免巢深>4。
+
+### Phase 4 — 真實週報與資料化行事曆（P0/P1）
+- [ ] **B5** 真實 XLSX 匯出（SheetJS），逾期列淺紅
+- [ ] **B6** 行事曆事件由任務追蹤日 + 提醒衍生
+- AC：輸出合格 `.xlsx` 且逾期標紅；行事曆事件來自資料
+
+### Phase 5 — 編輯完整性與次要 UX（P1）
+- [ ] **B7** 專案/階段/任務完整 CRUD（不可變 reducer）
+- [ ] **B8** 搜尋過濾　- [ ] **B9** 通知中心（鈴鐺）　- [ ] **B10** 時效參數接入引擎並持久化
+
+### Phase 6 — 後端升級（P2）
+- [ ] **B11** Node+TS + SQLite + Prisma 實作 PDF 三表（Project / Project_Task / System_Reminder）
+- [ ] **B12** 前端改接 API（取代 localStorage）　- [ ] **B13** Server 端週報（exceljs）　- [ ] **B14** 認證/多人
+
+### Phase 7 — 部署與 CI（P2）
+- [ ] **B15** 部署 + agent-core CI 閘口上線
+
+> **PM → Architect 交接**：`next_role: Architect`。下一步請 Architect 凍結 `Task` / `Reminder` 型別簽名（Phase 3 風險首位），產出 `shared/architect_out.json`。

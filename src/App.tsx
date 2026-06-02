@@ -1,8 +1,22 @@
 import { useEffect, useState } from 'react';
-import type { LeadTimeParam, Project, StatusKey, ViewKey } from './types';
+import type { LeadTimeParam, Project, ViewKey } from './types';
 import { INITIAL_PROJECTS } from './data/seed';
 import { DEFAULT_LEAD_PARAMS, DEFAULT_REMINDER_LEAD_DAYS } from './data/leadtime';
-import { makeProject, setTaskRemark, setTaskStatus, type NewProjectInput } from './lib/projects';
+import {
+  addStage,
+  addTask,
+  deleteProject,
+  deleteStage,
+  deleteTask,
+  makeProject,
+  renameProject,
+  renameStage,
+  renameTask,
+  setTaskRemark,
+  setTaskStatus,
+  type NewProjectInput,
+} from './lib/projects';
+import type { BoardActions } from './views/board/TrackingTable';
 import { downloadWeeklyReport } from './lib/exportExcel';
 import { buildNotifications } from './lib/notifications';
 import { createLocalStorageStore, STATE_VERSION } from './lib/store';
@@ -38,10 +52,18 @@ export default function App() {
   const todayStr = systemToday();
   const notifications = buildNotifications(projects, { today: todayStr, reminderLeadDays });
 
-  const setStatus = (pid: string, tid: string, v: StatusKey) =>
-    setProjects((ps) => setTaskStatus(ps, pid, tid, v, systemToday()));
-  const setRemark = (pid: string, tid: string, v: string) =>
-    setProjects((ps) => setTaskRemark(ps, pid, tid, v));
+  const actions: BoardActions = {
+    setStatus: (pid, tid, v) => setProjects((ps) => setTaskStatus(ps, pid, tid, v, systemToday())),
+    setRemark: (pid, tid, v) => setProjects((ps) => setTaskRemark(ps, pid, tid, v)),
+    renameTask: (pid, tid, name) => setProjects((ps) => renameTask(ps, pid, tid, name)),
+    deleteTask: (pid, tid) => setProjects((ps) => deleteTask(ps, pid, tid)),
+    addTask: (pid, stageIndex) => setProjects((ps) => addTask(ps, pid, stageIndex)),
+    renameProject: (pid, name) => setProjects((ps) => renameProject(ps, pid, name)),
+    deleteProject: (pid) => setProjects((ps) => deleteProject(ps, pid)),
+    addStage: (pid) => setProjects((ps) => addStage(ps, pid)),
+    renameStage: (pid, stageIndex, name) => setProjects((ps) => renameStage(ps, pid, stageIndex, name)),
+    deleteStage: (pid, stageIndex) => setProjects((ps) => deleteStage(ps, pid, stageIndex)),
+  };
 
   const createProject = (input: NewProjectInput) => {
     setProjects((ps) => [...ps, makeProject(input)]);
@@ -91,8 +113,7 @@ export default function App() {
           {view === 'dashboard' && (
             <Dashboard
               projects={projects}
-              setStatus={setStatus}
-              setRemark={setRemark}
+              actions={actions}
               highlightId={highlight}
               showFocus={SHOW_FOCUS}
               onJump={jumpTo}

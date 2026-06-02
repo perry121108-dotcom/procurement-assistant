@@ -1,13 +1,12 @@
-import type { Project, StatusKey } from '../types';
+import type { Project } from '../types';
 import { filterBoard } from '../lib/search';
 import StatCards from './board/StatCards';
-import TrackingTable from './board/TrackingTable';
+import TrackingTable, { type BoardActions } from './board/TrackingTable';
 import DailyFocus from './board/DailyFocus';
 
 interface Props {
   projects: Project[];
-  setStatus: (pid: string, tid: string, status: StatusKey) => void;
-  setRemark: (pid: string, tid: string, remark: string) => void;
+  actions: BoardActions;
   highlightId: string | null;
   showFocus: boolean;
   onJump: (taskId: string) => void;
@@ -16,13 +15,13 @@ interface Props {
   query: string;
 }
 
-export default function Dashboard({ projects, setStatus, setRemark, highlightId, showFocus, onJump, today, reminderLeadDays, query }: Props) {
+export default function Dashboard({ projects, actions, highlightId, showFocus, onJump, today, reminderLeadDays, query }: Props) {
   const tableProjects = filterBoard(projects, query);
   return (
     <div className="flex gap-5">
       <div className="min-w-0 flex-1 space-y-4">
         <StatCards projects={projects} />
-        <TrackingTable projects={tableProjects} setStatus={setStatus} setRemark={setRemark} highlightId={highlightId} />
+        <TrackingTable projects={tableProjects} actions={actions} highlightId={highlightId} />
       </div>
       {showFocus && (
         <div className="w-[300px] shrink-0">

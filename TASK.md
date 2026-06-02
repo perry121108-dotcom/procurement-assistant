@@ -71,7 +71,15 @@
   測試重寫 exportExcel、擴充 calendar。幾何：exceljs 樣式以小 helper(styleHeader/fillRow)拆解守 depth≤4。
 
 ### Phase 5 — 編輯完整性與次要 UX（P1）
-- [ ] **B7** 專案/階段/任務完整 CRUD（不可變 reducer）— PM 決策：獨立成下一增量
+- [x] **B7** 專案/階段/任務完整 CRUD（不可變 reducer）
+
+- [x] ARCH_PLAN phase-5-crud: B7 在 `src/lib/projects.ts` 新增不可變 reducer —
+  renameProject/deleteProject、renameStage/deleteStage/addStage、renameTask/deleteTask/addTask（含 `freshId` 唯一 id）。
+  新增 `src/components/InlineText.tsx`（點擊改名，Enter/blur 提交、Esc 取消）；
+  重寫 `src/views/board/TrackingTable.tsx`：改吃 `BoardActions`，專案 spine 加 kebab 選單（改名/新增階段/刪除專案）、
+  階段格加改名+刪除+「新增任務」、任務列名稱可改名並 hover 刪除。
+  `Dashboard`/`App` 改傳 `actions` 物件。測試新增 `tests/crud.test.ts`（8 reducer + 不可變性）。
+  幾何：reducer 以 mapStage/mapTaskInProjects helper 守 depth≤4。
 - [x] **B8** 搜尋過濾　- [x] **B9** 通知中心（鈴鐺）　- [x] **B10** 時效參數接入引擎並持久化
 
 - [x] ARCH_PLAN phase-5-discovery: 本增量交付 B8/B9/B10（B7 另闢增量）。

@@ -4,11 +4,11 @@
     "bootstrapped_at": "2026-06-02T11:35:00.804Z"
   },
   "latest_compiled_payload": {
-    "compiled_at": "2026-06-02T12:49:18.605Z",
+    "compiled_at": "2026-06-02T12:55:54.359Z",
     "gate_role": "Builder",
-    "source_section": "2026-06-02T12:49:18.286Z — Builder: 採購助理前端 — Phase 5（搜尋 + 通知中心 + 時效參數接入/持久化）",
+    "source_section": "2026-06-02T12:55:54.043Z — Builder: 採購助理前端 — Phase 5 B7（專案/階段/任務完整 CRUD）",
     "next_role": "Tester",
     "prompts_directory_path": "prompts",
-    "evidence_log_chars": 5979
+    "evidence_log_chars": 6589
   }
 }

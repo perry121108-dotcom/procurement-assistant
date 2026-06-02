@@ -1,5 +1,10 @@
-import type { Project, StatusKey, Task } from '../types';
+import type { Project, Stage, StatusKey, Task } from '../types';
 import { newProjectStages } from '../data/seed';
+
+/** Collision-resistant id for runtime-created tasks. */
+function freshId(prefix: string): string {
+  return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
 
 /** Immutably replace one task (matched by id) inside one project. */
 function mapTaskInProjects(projects: Project[], pid: string, tid: string, fn: (t: Task) => Task): Project[] {
@@ -7,6 +12,13 @@ function mapTaskInProjects(projects: Project[], pid: string, tid: string, fn: (t
     p.id !== pid
       ? p
       : { ...p, stages: p.stages.map((s) => ({ ...s, tasks: s.tasks.map((tk) => (tk.id === tid ? fn(tk) : tk)) })) },
+  );
+}
+
+/** Immutably replace one stage (matched by index) inside one project. */
+function mapStage(projects: Project[], pid: string, stageIndex: number, fn: (s: Stage) => Stage): Project[] {
+  return projects.map((p) =>
+    p.id !== pid ? p : { ...p, stages: p.stages.map((s, i) => (i === stageIndex ? fn(s) : s)) },
   );
 }
 
@@ -34,6 +46,42 @@ export function setTaskCompletionDate(projects: Project[], pid: string, tid: str
 
 export function setTaskLeadTime(projects: Project[], pid: string, tid: string, days: number): Project[] {
   return mapTaskInProjects(projects, pid, tid, (t) => ({ ...t, leadTimeDays: Math.max(0, days) }));
+}
+
+export function renameTask(projects: Project[], pid: string, tid: string, name: string): Project[] {
+  return mapTaskInProjects(projects, pid, tid, (t) => ({ ...t, name }));
+}
+
+export function deleteTask(projects: Project[], pid: string, tid: string): Project[] {
+  return projects.map((p) =>
+    p.id !== pid ? p : { ...p, stages: p.stages.map((s) => ({ ...s, tasks: s.tasks.filter((t) => t.id !== tid) })) },
+  );
+}
+
+export function addTask(projects: Project[], pid: string, stageIndex: number, name = '新任務'): Project[] {
+  const task: Task = { id: freshId('t'), name, status: 'notstarted', remark: '' };
+  return mapStage(projects, pid, stageIndex, (s) => ({ ...s, tasks: [...s.tasks, task] }));
+}
+
+export function renameStage(projects: Project[], pid: string, stageIndex: number, name: string): Project[] {
+  return mapStage(projects, pid, stageIndex, (s) => ({ ...s, name }));
+}
+
+export function deleteStage(projects: Project[], pid: string, stageIndex: number): Project[] {
+  return projects.map((p) => (p.id !== pid ? p : { ...p, stages: p.stages.filter((_, i) => i !== stageIndex) }));
+}
+
+export function addStage(projects: Project[], pid: string, name = '新階段'): Project[] {
+  const stage: Stage = { name, tasks: [{ id: freshId('t'), name: '新任務', status: 'notstarted', remark: '' }] };
+  return projects.map((p) => (p.id !== pid ? p : { ...p, stages: [...p.stages, stage] }));
+}
+
+export function renameProject(projects: Project[], pid: string, name: string): Project[] {
+  return projects.map((p) => (p.id !== pid ? p : { ...p, name }));
+}
+
+export function deleteProject(projects: Project[], pid: string): Project[] {
+  return projects.filter((p) => p.id !== pid);
 }
 
 export interface NewProjectInput {

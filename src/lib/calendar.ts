@@ -1,10 +1,15 @@
-// Pure month-grid math + milestone registry for the Unified Calendar view.
+// Pure month-grid math + data-derived milestone events for the calendar view.
+import type { Project } from '../types';
+import { classifyReminder, computeTriggerDate, flattenTasks, type ReminderOptions } from './reminders';
 
 export interface CalEvent {
   t: string;
   c: string;
   tag: string;
+  overdue: boolean;
 }
+
+const OVERDUE_COLOR = '#f43f5e';
 
 export const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'] as const;
 
@@ -30,14 +35,18 @@ export function isoDateKey(year: number, month: number, day: number): string {
   return `${year}-${mm}-${dd}`;
 }
 
-export const CALENDAR_EVENTS: Record<string, CalEvent[]> = {
-  '2026-06-02': [
-    { t: '廠商資料配齊', c: '#2563eb', tag: '趣氪' },
-    { t: 'EMC 樣機送件', c: '#2563eb', tag: '趣氪' },
-  ],
-  '2026-06-04': [{ t: '微波爐規格簽核', c: '#7c3aed', tag: '聲寶' }],
-  '2026-06-05': [{ t: 'EMC 測試結果預計', c: '#f43f5e', tag: '趣氪' }],
-  '2026-06-07': [{ t: '初審功能測試完成', c: '#f59e0b', tag: '趣氪' }],
-  '2026-06-10': [{ t: '認證樣機交期', c: '#7c3aed', tag: '聲寶' }],
-  '2026-06-15': [{ t: '色彩計畫啟動', c: '#2563eb', tag: '趣氪' }],
-};
+/**
+ * Derive calendar events from task trigger dates (completion + lead time),
+ * keyed by ISO date. Overdue triggers render red; others use the project accent.
+ */
+export function tasksToEvents(projects: Project[], opts: ReminderOptions): Record<string, CalEvent[]> {
+  const out: Record<string, CalEvent[]> = {};
+  for (const { project, task } of flattenTasks(projects)) {
+    if (task.completionDate === undefined || task.leadTimeDays === undefined) continue;
+    const date = computeTriggerDate(task.completionDate, task.leadTimeDays);
+    const overdue = classifyReminder(date, opts.today, opts.reminderLeadDays) === 'overdue';
+    const event: CalEvent = { t: task.name, c: overdue ? OVERDUE_COLOR : project.accent, tag: project.tag, overdue };
+    (out[date] ??= []).push(event);
+  }
+  return out;
+}

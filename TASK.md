@@ -58,9 +58,17 @@
   測試新增 dates/reminders/focus/store 並更新 projects。幾何約束：純函式以 flatMap/helper 拆解避免巢深>4。
 
 ### Phase 4 — 真實週報與資料化行事曆（P0/P1）
-- [ ] **B5** 真實 XLSX 匯出（SheetJS），逾期列淺紅
-- [ ] **B6** 行事曆事件由任務追蹤日 + 提醒衍生
+- [x] **B5** 真實 XLSX 匯出（**exceljs**，改自 SheetJS），逾期列淺紅
+- [x] **B6** 行事曆事件由任務追蹤日 + 提醒衍生
 - AC：輸出合格 `.xlsx` 且逾期標紅；行事曆事件來自資料
+
+- [x] ARCH_PLAN phase-4-report-calendar: B5 改用 `exceljs`（SheetJS 社群版不支援儲存格填色，
+  無法滿足逾期淺紅硬需求）。`src/lib/exportExcel.ts` 重寫：`buildReportRows(projects,{today,reminderLeadDays})`
+  產出含 completionDate/triggerDate/overdue 的 `ReportRow[]`；`buildWorkbook(rows)` 回傳 exceljs Workbook，
+  表頭藍底白字、逾期列 argb FFFFC7CE 淺紅；`downloadWeeklyReport` 改 async 輸出 .xlsx Blob。
+  B6：`src/lib/calendar.ts` 新增 `tasksToEvents(projects,{today,reminderLeadDays})`（由 triggerDate 衍生事件、
+  逾期紅、其餘 accent 色），移除靜態 CALENDAR_EVENTS；`CalendarView` 改吃 projects/today/reminderLeadDays props。
+  測試重寫 exportExcel、擴充 calendar。幾何：exceljs 樣式以小 helper(styleHeader/fillRow)拆解守 depth≤4。
 
 ### Phase 5 — 編輯完整性與次要 UX（P1）
 - [ ] **B7** 專案/階段/任務完整 CRUD（不可變 reducer）

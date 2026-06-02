@@ -1,5 +1,25 @@
 import { describe, it, expect } from 'vitest';
-import { buildMonthCells, isoDateKey } from '../src/lib/calendar';
+import { buildMonthCells, isoDateKey, tasksToEvents } from '../src/lib/calendar';
+import type { Project } from '../src/types';
+
+const calProj: Project = {
+  id: 'p',
+  name: 'P',
+  tag: 'T',
+  owner: 'o',
+  code: 'C',
+  accent: '#2563eb',
+  stages: [
+    {
+      name: 'S',
+      tasks: [
+        { id: 'soon', name: 'soon', status: 'done', remark: '', completionDate: '2026-06-01', leadTimeDays: 4 },
+        { id: 'late', name: 'late', status: 'done', remark: '', completionDate: '2026-05-20', leadTimeDays: 1 },
+        { id: 'none', name: 'none', status: 'active', remark: '' },
+      ],
+    },
+  ],
+};
 
 describe('buildMonthCells', () => {
   it('pads leading blanks to the first weekday (June 2026 starts Monday)', () => {
@@ -33,5 +53,21 @@ describe('isoDateKey', () => {
 
   it('keeps two-digit days intact', () => {
     expect(isoDateKey(2026, 5, 15)).toBe('2026-06-15');
+  });
+});
+
+describe('tasksToEvents', () => {
+  const events = tasksToEvents([calProj], { today: '2026-06-02', reminderLeadDays: 2 });
+
+  it('keys events by trigger date and skips undated tasks', () => {
+    expect(events['2026-06-05']).toHaveLength(1);
+    expect(events['2026-05-21']).toHaveLength(1);
+    expect(Object.keys(events)).toHaveLength(2);
+  });
+
+  it('colours overdue events red and others with the project accent', () => {
+    expect(events['2026-05-21'][0].overdue).toBe(true);
+    expect(events['2026-05-21'][0].c).toBe('#f43f5e');
+    expect(events['2026-06-05'][0].c).toBe('#2563eb');
   });
 });

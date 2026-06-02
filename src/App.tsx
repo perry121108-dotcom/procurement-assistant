@@ -53,12 +53,12 @@ export default function App() {
     setTimeout(() => setHighlight(null), 2200);
   };
 
+  const todayStr = systemToday();
+
   const exportExcel = () => {
-    downloadWeeklyReport(projects);
+    void downloadWeeklyReport(projects, { today: todayStr, reminderLeadDays });
     setToast('已匯出本週週報 Excel ✓');
   };
-
-  const todayStr = systemToday();
 
   return (
     <div className="flex h-screen overflow-hidden bg-slate-100/70">
@@ -80,7 +80,9 @@ export default function App() {
               reminderLeadDays={reminderLeadDays}
             />
           )}
-          {view === 'calendar' && <CalendarView accent={ACCENT} />}
+          {view === 'calendar' && (
+            <CalendarView accent={ACCENT} projects={projects} today={todayStr} reminderLeadDays={reminderLeadDays} />
+          )}
           {view === 'config' && <LeadTimeView accent={ACCENT} onSave={() => setToast('時效參數已儲存 ✓')} />}
         </div>
       </div>

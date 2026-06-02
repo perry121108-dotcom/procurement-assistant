@@ -1,41 +1,44 @@
 import { describe, it, expect } from 'vitest';
-import { buildReportRows, buildWorkbookHtml, escapeHtml, REPORT_HEADER } from '../src/lib/exportExcel';
+import { buildReportRows, buildWorkbook, REPORT_HEADERS } from '../src/lib/exportExcel';
 import { INITIAL_PROJECTS } from '../src/data/seed';
 
-const rows = buildReportRows(INITIAL_PROJECTS);
+const OPTS = { today: '2026-06-02', reminderLeadDays: 2 };
+const rows = buildReportRows(INITIAL_PROJECTS, OPTS);
 
 describe('buildReportRows', () => {
-  it('starts with the canonical header row', () => {
-    expect(rows[0]).toEqual(REPORT_HEADER);
+  it('emits one row per task (21 tasks)', () => {
+    expect(rows).toHaveLength(21);
   });
 
-  it('emits one row per task plus the header (21 tasks + 1)', () => {
-    expect(rows).toHaveLength(22);
+  it('maps status to a Chinese label and carries brand/code', () => {
+    expect(rows[0].status).toBe('已收到');
+    expect(rows[0].brand).toBe('趣氪');
+    expect(rows[0].code).toBe('KX-2406');
   });
 
-  it('maps the status key to its Chinese label', () => {
-    const first = rows[1];
-    expect(first[5]).toBe('已收到');
+  it('fills completion and trigger dates for dated tasks', () => {
+    expect(rows[0].completionDate).toBe('2026-05-28');
+    expect(rows[0].triggerDate).toBe('2026-05-30');
   });
 
-  it('carries brand, project and code columns', () => {
-    const first = rows[1];
-    expect(first[0]).toBe('趣氪');
-    expect(first[2]).toBe('KX-2406');
-  });
-});
-
-describe('escapeHtml', () => {
-  it('escapes the HTML-significant characters', () => {
-    expect(escapeHtml('a & b < c > d')).toBe('a &amp; b &lt; c &gt; d');
+  it('flags overdue tasks', () => {
+    expect(rows[0].overdue).toBe(true);
   });
 });
 
-describe('buildWorkbookHtml', () => {
-  it('wraps rows in an Excel-namespaced workbook with the title', () => {
-    const html = buildWorkbookHtml(rows, '採購週報 · W23');
-    expect(html).toContain('urn:schemas-microsoft-com:office:excel');
-    expect(html).toContain('採購週報 · W23');
-    expect(html).toContain('<table');
+describe('buildWorkbook', () => {
+  const wb = buildWorkbook(rows);
+  const ws = wb.getWorksheet('W23週報');
+
+  it('writes a 9-column header row', () => {
+    expect(REPORT_HEADERS).toHaveLength(9);
+    expect(ws?.getRow(1).getCell(1).value).toBe('品牌');
+    expect(ws?.getRow(1).getCell(9).value).toBe('備註 / 本週更新');
+  });
+
+  it('tints the overdue first task row light-red', () => {
+    const fill = ws?.getRow(2).getCell(1).fill as { type?: string; fgColor?: { argb?: string } };
+    expect(fill?.type).toBe('pattern');
+    expect(fill?.fgColor?.argb).toBe('FFFFC7CE');
   });
 });

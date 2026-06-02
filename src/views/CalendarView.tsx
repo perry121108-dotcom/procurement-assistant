@@ -1,15 +1,20 @@
-import { buildMonthCells, CALENDAR_EVENTS, isoDateKey, WEEKDAYS } from '../lib/calendar';
+import type { Project } from '../types';
+import { buildMonthCells, isoDateKey, tasksToEvents, WEEKDAYS } from '../lib/calendar';
 
 interface Props {
   accent: string;
+  projects: Project[];
+  today: string;
+  reminderLeadDays: number;
 }
 
 const YEAR = 2026;
 const MONTH = 5; // June (0-indexed)
 const TODAY = 2;
 
-export default function CalendarView({ accent }: Props) {
+export default function CalendarView({ accent, projects, today, reminderLeadDays }: Props) {
   const cells = buildMonthCells(YEAR, MONTH);
+  const events = tasksToEvents(projects, { today, reminderLeadDays });
 
   return (
     <div className="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/70">
@@ -41,7 +46,7 @@ export default function CalendarView({ accent }: Props) {
 
       <div className="grid grid-cols-7">
         {cells.map((d, i) => {
-          const evs = d ? CALENDAR_EVENTS[isoDateKey(YEAR, MONTH, d)] : undefined;
+          const evs = d ? events[isoDateKey(YEAR, MONTH, d)] : undefined;
           const isToday = d === TODAY;
           return (
             <div key={i} className={'min-h-[104px] border-b border-r border-slate-100 p-1.5 ' + (d ? '' : 'bg-slate-50/40')}>

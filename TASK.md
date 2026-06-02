@@ -96,8 +96,15 @@
   從主 bundle 拆出獨立 chunk，僅匯出時載入。更新 exportExcel 測試為 async。
 
 ### Phase 6 — 後端升級（P2）
-- [ ] **B11** Node+TS + SQLite + Prisma 實作 PDF 三表（Project / Project_Task / System_Reminder）
+- [x] **B11** Node+TS + SQLite + Prisma 實作 PDF 三表（Project / Project_Task / System_Reminder）
 - [ ] **B12** 前端改接 API（取代 localStorage）　- [ ] **B13** Server 端週報（exceljs）　- [ ] **B14** 認證/多人
+
+- [x] ARCH_PLAN phase-6-backend: 後端置於 `src/server/`（受治理閘口管轄），採 Fastify + Prisma(6) + SQLite。
+  `prisma/schema.prisma` 定義 PDF 三表（snake_case @map）。可注入 `ProjectRepo` 介面：
+  `repo.memory.ts`（測試/fallback）、`repo.prisma.ts`（production，module-level 函式避免 factory 巢深）。
+  `app.ts` `buildApp(repo)` 路由：GET/POST /api/projects、PATCH /api/projects/:pid/tasks/:tid（狀態轉 done/received 補 completionDate 並 upsert System_Reminder）、GET /api/reminders；
+  `index.ts` 接 PrismaClient 啟動。提醒觸發重用 `src/lib/reminders.computeTriggerDate`。
+  測試 `tests/server.test.ts` 以 `app.inject()` + memory repo（免 DB、確定性）。幾何：route handler 抽成 module 函式守 depth≤4。
 
 ### Phase 7 — 部署與 CI（P2）
 - [ ] **B15** 部署 + agent-core CI 閘口上線

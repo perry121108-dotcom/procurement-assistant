@@ -4,5 +4,11 @@ dist/
 .DS_Store
 .vite/
 
+# local env + sqlite database (schema/migrations are tracked)
+.env
+*.db
+*.db-journal
+prisma/dev.db*
+
 # design reference bundle (kept locally, not part of app source)
 design_handoff_procurement_assistant-*.zip

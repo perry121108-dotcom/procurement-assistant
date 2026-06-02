@@ -4,11 +4,11 @@
     "bootstrapped_at": "2026-06-02T11:35:00.804Z"
   },
   "latest_compiled_payload": {
-    "compiled_at": "2026-06-02T12:59:55.542Z",
+    "compiled_at": "2026-06-02T13:12:19.847Z",
     "gate_role": "Builder",
-    "source_section": "2026-06-02T12:59:55.224Z — Builder: 採購助理前端 — exceljs 動態載入(bundle 拆分)",
+    "source_section": "2026-06-02T13:12:19.643Z — Builder: 採購助理 — Phase 6 B11（Fastify+Prisma 後端：三表 schema + CRUD API + 提醒觸發）",
     "next_role": "Tester",
     "prompts_directory_path": "prompts",
-    "evidence_log_chars": 6590
+    "evidence_log_chars": 7110
   }
 }

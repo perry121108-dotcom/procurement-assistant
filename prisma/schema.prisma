@@ -1,0 +1,53 @@
+// Procurement Assistant — backend schema (PDF §三 Database Schema).
+// Three entities: Project / Project_Task / System_Reminder.
+// Dates that drive reminders are stored as date-only strings (YYYY-MM-DD),
+// matching the frontend's timezone-free date policy.
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Project {
+  projectId     String        @id @default(cuid()) @map("project_id")
+  projectName   String        @map("project_name")
+  tag           String        @default("")
+  code          String        @default("")
+  accent        String        @default("#0891b2")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  currentStatus String        @default("進行中") @map("current_status")
+  tasks         ProjectTask[]
+
+  @@map("project")
+}
+
+model ProjectTask {
+  taskId         String           @id @default(cuid()) @map("task_id")
+  projectId      String           @map("project_id")
+  stageName      String           @map("stage_name")
+  taskName       String           @map("task_name")
+  status         String           @default("notstarted")
+  completionDate String?          @map("completion_date")
+  leadTimeDays   Int?             @map("lead_time_days")
+  latestRemark   String           @default("") @map("latest_remark")
+  sortOrder      Int              @default(0) @map("sort_order")
+  project        Project          @relation(fields: [projectId], references: [projectId], onDelete: Cascade)
+  reminders      SystemReminder[]
+
+  @@map("project_task")
+}
+
+model SystemReminder {
+  reminderId      String      @id @default(cuid()) @map("reminder_id")
+  taskId          String      @map("task_id")
+  triggerDate     String      @map("trigger_date")
+  reminderContent String      @map("reminder_content")
+  isCompleted     Boolean     @default(false) @map("is_completed")
+  task            ProjectTask @relation(fields: [taskId], references: [taskId], onDelete: Cascade)
+
+  @@map("system_reminder")
+}

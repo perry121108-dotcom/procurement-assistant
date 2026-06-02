@@ -71,8 +71,20 @@
   測試重寫 exportExcel、擴充 calendar。幾何：exceljs 樣式以小 helper(styleHeader/fillRow)拆解守 depth≤4。
 
 ### Phase 5 — 編輯完整性與次要 UX（P1）
-- [ ] **B7** 專案/階段/任務完整 CRUD（不可變 reducer）
-- [ ] **B8** 搜尋過濾　- [ ] **B9** 通知中心（鈴鐺）　- [ ] **B10** 時效參數接入引擎並持久化
+- [ ] **B7** 專案/階段/任務完整 CRUD（不可變 reducer）— PM 決策：獨立成下一增量
+- [x] **B8** 搜尋過濾　- [x] **B9** 通知中心（鈴鐺）　- [x] **B10** 時效參數接入引擎並持久化
+
+- [x] ARCH_PLAN phase-5-discovery: 本增量交付 B8/B9/B10（B7 另闢增量）。
+  新增 `src/lib/search.ts`（`filterBoard(projects,query)` 不可變過濾，命中專案名/標籤/編號或任務名/備註）、
+  `src/lib/notifications.ts`（`buildNotifications` = reminders 中 overdue∪dueSoon）、
+  `src/data/leadtime.ts`（`DEFAULT_LEAD_PARAMS` / `DEFAULT_REMINDER_LEAD_DAYS`）。
+  擴充 `src/types.ts`（`LeadTimeParam`、`PersistedState.leadTimeParams?`）；
+  `LeadTimeView` 改受控（params/reminderLeadDays 由 App 持有並持久化）；
+  `TopBar` 搜尋改受控 + 鈴鐺下拉通知（點擊跳轉）；
+  `App` 持有 query/reminderLeadDays(可變)/leadTimeParams 並存入 Store；Dashboard 表格吃 filterBoard 結果。
+  測試新增 search/notifications 並擴充 store（leadTimeParams round-trip）。幾何：純函式以 map/filter helper 守 depth≤4。
+
+> 技術債（暫緩）：exceljs 改 `import()` 動態載入以縮小主 bundle，安排於 B7 之後。
 
 ### Phase 6 — 後端升級（P2）
 - [ ] **B11** Node+TS + SQLite + Prisma 實作 PDF 三表（Project / Project_Task / System_Reminder）

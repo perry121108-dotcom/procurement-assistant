@@ -21,7 +21,8 @@ export function deserialize(raw: string): PersistedState | null {
     if (!parsed || typeof parsed !== 'object') return null;
     if (parsed.version !== STATE_VERSION || !Array.isArray(parsed.projects)) return null;
     const lead = typeof parsed.reminderLeadDays === 'number' ? parsed.reminderLeadDays : DEFAULT_REMINDER_LEAD_DAYS;
-    return { version: STATE_VERSION, projects: parsed.projects, reminderLeadDays: lead };
+    const params = Array.isArray(parsed.leadTimeParams) ? parsed.leadTimeParams : undefined;
+    return { version: STATE_VERSION, projects: parsed.projects, reminderLeadDays: lead, leadTimeParams: params };
   } catch {
     return null;
   }

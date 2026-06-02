@@ -87,8 +87,16 @@ export interface FocusEntry {
   daysUntil: number | null;
 }
 
+export interface LeadTimeParam {
+  id: string;
+  label: string;
+  sub: string;
+  days: number;
+}
+
 export interface PersistedState {
   version: number;
   projects: Project[];
   reminderLeadDays: number;
+  leadTimeParams?: LeadTimeParam[];
 }

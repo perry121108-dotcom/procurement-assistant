@@ -1,13 +1,13 @@
 # WORKLOG
 
-## 2026-06-02T12:38:32.524Z — Builder: 採購助理前端 — Phase 4（真實 XLSX 匯出 + 資料化行事曆）
+## 2026-06-02T12:49:18.286Z — Builder: 採購助理前端 — Phase 5（搜尋 + 通知中心 + 時效參數接入/持久化）
 
 - **角色**：Builder
 - next_role: Tester
 - 所有 System Prompt 外置於 `prompts/` 目錄（agent-core 鐵律）。
 - prompts_directory_path: prompts
 - 交付：React + Vite + TS + Tailwind；純函式邏輯置於 `src/lib/` 並以 vitest 覆蓋。
-- 自測：tsc --noEmit / vite build / vitest 全部 exit=0；56 案全綠（per-case ✓ == declared 56）。
+- 自測：tsc --noEmit / vite build / vitest 全部 exit=0；65 案全綠（per-case ✓ == declared 65）。
 
 ### `<Execution_Evidence>`
 
@@ -38,10 +38,6 @@ RUN  v1.6.1 D:/採購助理
  ✓ tests/reminders.test.ts > buildReminders > excludes tasks without dates
  ✓ tests/reminders.test.ts > buildReminders > sorts by trigger date ascending
  ✓ tests/reminders.test.ts > buildReminders > computes daysUntil and class
- ✓ tests/store.test.ts > serialize / deserialize > round-trips a persisted state
- ✓ tests/store.test.ts > serialize / deserialize > returns null on malformed JSON
- ✓ tests/store.test.ts > serialize / deserialize > returns null on a version mismatch
- ✓ tests/store.test.ts > serialize / deserialize > defaults reminderLeadDays when the field is missing
  ✓ tests/focus.test.ts > buildDailyFocus > includes followup, overdue and dueSoon but not upcoming
  ✓ tests/focus.test.ts > buildDailyFocus > orders overdue before dueSoon before followup
  ✓ tests/focus.test.ts > buildDailyFocus > is empty when nothing is pending
@@ -61,6 +57,19 @@ RUN  v1.6.1 D:/採購助理
  ✓ tests/stats.test.ts > aggregateStats > sums counters across all projects
  ✓ tests/stats.test.ts > aggregateStats > computes a whole-portfolio completion percentage
  ✓ tests/stats.test.ts > aggregateStats > is zero-safe with no projects
+ ✓ tests/search.test.ts > filterBoard > returns every project for an empty query
+ ✓ tests/search.test.ts > filterBoard > keeps a whole project when it matches by tag
+ ✓ tests/search.test.ts > filterBoard > narrows to only matching tasks when the project itself does not match
+ ✓ tests/search.test.ts > filterBoard > matches against remark text and is case-insensitive
+ ✓ tests/search.test.ts > filterBoard > returns an empty list when nothing matches
+ ✓ tests/store.test.ts > serialize / deserialize > round-trips a persisted state
+ ✓ tests/store.test.ts > serialize / deserialize > round-trips lead-time params
+ ✓ tests/store.test.ts > serialize / deserialize > returns null on malformed JSON
+ ✓ tests/store.test.ts > serialize / deserialize > returns null on a version mismatch
+ ✓ tests/store.test.ts > serialize / deserialize > defaults reminderLeadDays when the field is missing
+ ✓ tests/notifications.test.ts > buildNotifications > surfaces overdue and dueSoon but not upcoming reminders
+ ✓ tests/notifications.test.ts > buildNotifications > includes an overdue alert
+ ✓ tests/notifications.test.ts > buildNotifications > widens with a larger reminder window
  ✓ tests/projects.test.ts > setTaskStatus > updates the targeted task status
  ✓ tests/projects.test.ts > setTaskStatus > stamps completionDate=today when completing an undated task
  ✓ tests/projects.test.ts > setTaskStatus > does not overwrite an existing completionDate
@@ -78,12 +87,12 @@ RUN  v1.6.1 D:/採購助理
  ✓ tests/exportExcel.test.ts > buildWorkbook > writes a 9-column header row
  ✓ tests/exportExcel.test.ts > buildWorkbook > tints the overdue first task row light-red
 
- Test Files  8 passed (8)
-      Tests  56 passed (56)
-   Start at  20:38:23
-   Duration  787ms (transform 393ms, setup 0ms, collect 811ms, tests 32ms, environment 2ms, prepare 843ms)
+ Test Files  10 passed (10)
+      Tests  65 passed (65)
+   Start at  20:49:07
+   Duration  828ms (transform 502ms, setup 2ms, collect 1.03s, tests 37ms, environment 2ms, prepare 1.17s)
 
-shadow_token: da9f82a4aedde47d0662b2cbb260d02971aac90586c31b1a0279813bb23b8fca
+shadow_token: ad77c11d8a8812f4266c6f9ac059014225419edb23fa0fcbdb6361c6831aabcd
 ```
 
-> Phase 14 shadow_token 綁定當前 HEAD SHA（4a2bc307a3e9…）＋分鐘時戳＋7 個變更原始碼檔的 sha256 指紋。
+> Phase 14 shadow_token 綁定當前 HEAD SHA（074f9e93eb23…）＋分鐘時戳＋12 個變更原始碼檔的 sha256 指紋。

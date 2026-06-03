@@ -35,6 +35,8 @@
 ---
 
 ### Fixes
+- [x] ARCH_PLAN fix-calendar-today: CalendarView 改由 `today` prop 解析年/月/今日（移除寫死的 2026-06 / day 2），
+  動態顯示當月並標今天；事件仍由 `projects` 衍生（清空看板後即無事件）。僅改 `src/views/CalendarView.tsx`。
 - [x] ARCH_PLAN fix-project-menu-overlap: 專案 kebab 選單改用 React `createPortal` 渲染到 body +
   `position:fixed`（依按鈕 getBoundingClientRect 定位），跳出 `<table>` sticky 儲存格的 stacking context，
   解決下拉選單與相鄰階段欄文字重疊。僅改 `src/views/board/TrackingTable.tsx`（.tsx）。

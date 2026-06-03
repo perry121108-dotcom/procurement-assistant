@@ -8,19 +8,19 @@ interface Props {
   reminderLeadDays: number;
 }
 
-const YEAR = 2026;
-const MONTH = 5; // June (0-indexed)
-const TODAY = 2;
-
 export default function CalendarView({ accent, projects, today, reminderLeadDays }: Props) {
-  const cells = buildMonthCells(YEAR, MONTH);
+  // Derive the displayed month + "today" from the real current date.
+  const year = Number(today.slice(0, 4));
+  const month = Number(today.slice(5, 7)) - 1; // 0-indexed
+  const todayDay = Number(today.slice(8, 10));
+  const cells = buildMonthCells(year, month);
   const events = tasksToEvents(projects, { today, reminderLeadDays });
 
   return (
     <div className="rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/70">
       <div className="flex items-center justify-between border-b border-slate-200/80 px-5 py-4">
         <div className="flex items-center gap-3">
-          <h2 className="text-[17px] font-bold text-slate-800">2026 年 6 月</h2>
+          <h2 className="text-[17px] font-bold text-slate-800">{`${year} 年 ${month + 1} 月`}</h2>
           <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11.5px] font-semibold text-slate-500">整合所有專案里程碑</span>
         </div>
         <div className="flex items-center gap-4 text-[11.5px] font-medium text-slate-500">
@@ -46,8 +46,8 @@ export default function CalendarView({ accent, projects, today, reminderLeadDays
 
       <div className="grid grid-cols-7">
         {cells.map((d, i) => {
-          const evs = d ? events[isoDateKey(YEAR, MONTH, d)] : undefined;
-          const isToday = d === TODAY;
+          const evs = d ? events[isoDateKey(year, month, d)] : undefined;
+          const isToday = d === todayDay;
           return (
             <div key={i} className={'min-h-[104px] border-b border-r border-slate-100 p-1.5 ' + (d ? '' : 'bg-slate-50/40')}>
               {d && (

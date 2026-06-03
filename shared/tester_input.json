@@ -4,9 +4,9 @@
     "bootstrapped_at": "2026-06-02T11:35:00.804Z"
   },
   "latest_compiled_payload": {
-    "compiled_at": "2026-06-03T12:10:59.638Z",
+    "compiled_at": "2026-06-03T12:16:24.839Z",
     "gate_role": "Builder",
-    "source_section": "2026-06-03T12:10:59.470Z — Builder: 採購助理 — fix: 專案選單 portal 修重疊",
+    "source_section": "2026-06-03T12:16:24.678Z — Builder: 採購助理 — fix: 行事曆改用真實今日",
     "next_role": "Tester",
     "prompts_directory_path": "prompts",
     "evidence_log_chars": 9183

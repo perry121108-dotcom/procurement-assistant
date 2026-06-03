@@ -1,5 +1,6 @@
 import type { Project, Stage, StatusKey, Task } from '../types';
 import { newProjectStages } from '../data/seed';
+import { pickAccent } from '../data/palette';
 
 /** Collision-resistant id for runtime-created tasks. */
 function freshId(prefix: string): string {
@@ -91,14 +92,14 @@ export interface NewProjectInput {
 }
 
 /** Build a fresh project seeded with the standard stage template. */
-export function makeProject(input: NewProjectInput): Project {
+export function makeProject(input: NewProjectInput, accent: string = pickAccent(0)): Project {
   return {
     id: 'p' + Date.now(),
     name: input.name,
     tag: input.tag,
     code: input.code,
     owner: '陳采購',
-    accent: '#0891b2',
+    accent,
     stages: newProjectStages(),
   };
 }

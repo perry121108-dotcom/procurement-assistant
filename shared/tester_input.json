@@ -4,11 +4,11 @@
     "bootstrapped_at": "2026-06-02T11:35:00.804Z"
   },
   "latest_compiled_payload": {
-    "compiled_at": "2026-06-03T12:16:24.839Z",
+    "compiled_at": "2026-06-03T12:26:23.074Z",
     "gate_role": "Builder",
-    "source_section": "2026-06-03T12:16:24.678Z — Builder: 採購助理 — fix: 行事曆改用真實今日",
+    "source_section": "2026-06-03T12:26:22.906Z — Builder: 採購助理 — fix: 行事曆動態圖例 + 專案輪播配色",
     "next_role": "Tester",
     "prompts_directory_path": "prompts",
-    "evidence_log_chars": 9183
+    "evidence_log_chars": 9409
   }
 }

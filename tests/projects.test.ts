@@ -58,7 +58,7 @@ describe('makeProject', () => {
     expect(p.stages[0].tasks.length).toBeGreaterThan(0);
   });
 
-  it('falls back to a default accent colour', () => {
-    expect(makeProject({ name: 'x', tag: 'y', code: 'z' }).accent).toBe('#0891b2');
+  it('uses the supplied accent colour', () => {
+    expect(makeProject({ name: 'x', tag: 'y', code: 'z' }, '#7c3aed').accent).toBe('#7c3aed');
   });
 });

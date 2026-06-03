@@ -12,6 +12,7 @@ import {
   setTaskRemark,
   setTaskStatus,
 } from '../lib/projects';
+import { pickAccent } from '../data/palette';
 import type { NewProjectBody, ReminderRow, TaskPatchBody } from './model';
 import type { ProjectRepo } from './repo';
 import { computeTaskTrigger } from './triggers';
@@ -91,7 +92,7 @@ export function createMemoryRepo(seed: Project[] = []): ProjectRepo {
   return {
     listProjects: () => Promise.resolve(st.projects),
     createProject: (b: NewProjectBody) => {
-      const p = makeProject({ name: b.name, tag: b.tag ?? '新案', code: b.code ?? 'NEW-0000' });
+      const p = makeProject({ name: b.name, tag: b.tag ?? '新案', code: b.code ?? 'NEW-0000' }, pickAccent(st.projects.length));
       st.projects = [...st.projects, p];
       return Promise.resolve(p);
     },

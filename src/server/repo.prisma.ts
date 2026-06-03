@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client';
 import type { Project, Stage, StatusKey, Task } from '../types';
 import { newProjectStages } from '../data/seed';
+import { pickAccent } from '../data/palette';
 import type { NewProjectBody, ReminderRow, TaskPatchBody } from './model';
 import type { ProjectRepo } from './repo';
 import type { UserRepo } from './userRepo';
@@ -82,11 +83,13 @@ async function listProjectsP(prisma: PrismaClient): Promise<Project[]> {
 }
 
 async function createProjectP(prisma: PrismaClient, body: NewProjectBody): Promise<Project> {
+  const accent = pickAccent(await prisma.project.count());
   const created = await prisma.project.create({
     data: {
       projectName: body.name,
       tag: body.tag ?? '新案',
       code: body.code ?? 'NEW-0000',
+      accent,
       tasks: { create: templateTaskCreates(newProjectStages()) },
     },
     include: TASK_INCLUDE,

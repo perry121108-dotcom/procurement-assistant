@@ -35,6 +35,9 @@
 ---
 
 ### Fixes
+- [x] ARCH_PLAN fix-calendar-legend-colors: 行事曆圖例改由 `projects` 動態產生（移除寫死的 趣氪/聲寶）+ 逾期紅色 key；
+  新增 `src/data/palette.ts`（`PROJECT_ACCENTS` 輪播色盤 + `pickAccent(i)`）；`makeProject` 接受 accent，
+  memory/prisma `createProject` 依現有專案數輪播指派色（取代固定 #0891b2）。改 `CalendarView`/`projects.ts`/repo + 測試。
 - [x] ARCH_PLAN fix-calendar-today: CalendarView 改由 `today` prop 解析年/月/今日（移除寫死的 2026-06 / day 2），
   動態顯示當月並標今天；事件仍由 `projects` 衍生（清空看板後即無事件）。僅改 `src/views/CalendarView.tsx`。
 - [x] ARCH_PLAN fix-project-menu-overlap: 專案 kebab 選單改用 React `createPortal` 渲染到 body +

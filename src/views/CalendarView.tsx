@@ -23,13 +23,19 @@ export default function CalendarView({ accent, projects, today, reminderLeadDays
           <h2 className="text-[17px] font-bold text-slate-800">{`${year} 年 ${month + 1} 月`}</h2>
           <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11.5px] font-semibold text-slate-500">整合所有專案里程碑</span>
         </div>
-        <div className="flex items-center gap-4 text-[11.5px] font-medium text-slate-500">
-          <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-blue-600" />趣氪 · 開飲機
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-violet-600" />聲寶 · 微波爐
-          </span>
+        <div className="flex max-w-[58%] flex-wrap items-center justify-end gap-x-3 gap-y-1 text-[11.5px] font-medium text-slate-500">
+          {projects.length === 0 && <span className="text-slate-400">目前無里程碑</span>}
+          {projects.map((p) => (
+            <span key={p.id} className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-sm" style={{ background: p.accent }} />
+              {p.tag} · {p.name}
+            </span>
+          ))}
+          {projects.length > 0 && (
+            <span className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-sm" style={{ background: '#f43f5e' }} />逾期
+            </span>
+          )}
         </div>
       </div>
 

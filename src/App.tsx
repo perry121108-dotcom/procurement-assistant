@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import type { LeadTimeParam, Project, ViewKey } from './types';
 import { DEFAULT_LEAD_PARAMS, DEFAULT_REMINDER_LEAD_DAYS } from './data/leadtime';
 import type { NewProjectInput } from './lib/projects';
-import { downloadWeeklyReport } from './lib/exportExcel';
 import { buildNotifications } from './lib/notifications';
 import { createLocalStorageStore, STATE_VERSION } from './lib/store';
 import { today as systemToday } from './lib/dates';
@@ -89,7 +88,7 @@ export default function App() {
   };
 
   const exportExcel = () => {
-    void downloadWeeklyReport(projects, { today: todayStr, reminderLeadDays });
+    void api.downloadWeeklyReport().catch(() => setError('匯出失敗，請確認後端執行中'));
     setToast('已匯出本週週報 Excel ✓');
   };
 

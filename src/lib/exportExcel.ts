@@ -88,18 +88,3 @@ export async function buildWorkbook(rows: ReportRow[]): Promise<ExcelJSNS.Workbo
   });
   return wb;
 }
-
-/** Browser download of the current board as a real .xlsx workbook. */
-export async function downloadWeeklyReport(projects: Project[], opts: ReminderOptions): Promise<void> {
-  const wb = await buildWorkbook(buildReportRows(projects, opts));
-  const buf = await wb.xlsx.writeBuffer();
-  const blob = new Blob([buf], {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = '採購週報_W23_2026-06-07.xlsx';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-}

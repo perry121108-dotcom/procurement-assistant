@@ -106,7 +106,14 @@
   看板資料不再進 localStorage（改 API 為單一真實來源），`Store`/`PersistedState` 改只存 UI 偏好（reminderLeadDays / leadTimeParams）；
   `BoardActions` 的 stage 操作改以 stageName 定位（對應後端）。今日焦點/通知仍由前端依 projects 計算。
   測試新增 `tests/apiClient.test.ts`（stub fetch 驗 URL/method/body），更新 store.test。幾何：apiClient 全為單行 arrow 守約束。
-- [ ] **B13** Server 端週報（exceljs）　- [ ] **B14** 認證/多人
+- [x] **B13** Server 端週報（exceljs）　- [ ] **B14** 認證/多人
+
+- [x] ARCH_PLAN phase-6-b13-server-report: 週報移到後端 —
+  `src/server/report.ts` `buildReportBuffer(repo)`：listProjects → 重用 `src/lib/exportExcel` 的 buildReportRows/buildWorkbook → writeBuffer；
+  `app.ts` 加 `GET /api/report/weekly`（回 xlsx Buffer + Content-Disposition）。
+  前端 `App.exportExcel` 改呼叫 `apiClient.downloadWeeklyReport()`（fetch blob 下載），移除 `src/lib/exportExcel.downloadWeeklyReport`（DOM 版）；
+  App 不再 import exportExcel → **exceljs 完全移出前端 bundle**（變純後端依賴）。
+  測試：server.test 加 report 端點（驗 200 + xlsx content-type + 非空）。幾何：report/handler 為小函式守 depth≤4。
 
 - [x] ARCH_PLAN phase-6-b12a-api-parity: 後端補齊 CRUD 對等端點以支援純 API 前端 —
   `ProjectRepo` 新增 renameProject/deleteProject、addStage/renameStage/deleteStage（以 stageName 定位）、

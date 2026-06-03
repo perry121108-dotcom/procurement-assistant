@@ -25,6 +25,19 @@ async function send(url: string, method: string, body?: unknown): Promise<void> 
 export const getProjects = (): Promise<Project[]> => getJson<Project[]>('/api/projects');
 export const getReminders = (): Promise<ReminderRow[]> => getJson<ReminderRow[]>('/api/reminders');
 
+/** Fetch the server-generated weekly .xlsx and trigger a browser download. */
+export async function downloadWeeklyReport(): Promise<void> {
+  const res = await fetch('/api/report/weekly');
+  if (!res.ok) throw new Error(`API ${res.status} /api/report/weekly`);
+  const blob = await res.blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '採購週報_W23_2026-06-07.xlsx';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
 export const createProject = (input: NewProjectInput): Promise<void> => send('/api/projects', 'POST', input);
 export const renameProject = (pid: string, name: string): Promise<void> => send(`/api/projects/${pid}`, 'PATCH', { name });
 export const deleteProject = (pid: string): Promise<void> => send(`/api/projects/${pid}`, 'DELETE');

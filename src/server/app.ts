@@ -4,6 +4,7 @@ import type { StatusKey } from '../types';
 import { today as systemToday } from '../lib/dates';
 import type { NewProjectBody } from './model';
 import type { ProjectRepo } from './repo';
+import { buildReportBuffer } from './report';
 
 async function createProjectHandler(repo: ProjectRepo, body: unknown, reply: FastifyReply) {
   const b = (body ?? {}) as Partial<NewProjectBody>;
@@ -74,9 +75,17 @@ function registerTaskRoutes(app: FastifyInstance, repo: ProjectRepo): void {
   });
 }
 
+async function weeklyReportHandler(repo: ProjectRepo, reply: FastifyReply) {
+  const buf = await buildReportBuffer(repo);
+  reply.header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  reply.header('Content-Disposition', 'attachment; filename="weekly-report.xlsx"');
+  return buf;
+}
+
 function registerRoutes(app: FastifyInstance, repo: ProjectRepo): void {
   app.get('/api/health', async () => ({ ok: true }));
   app.get('/api/reminders', async () => repo.listReminders());
+  app.get('/api/report/weekly', async (_req, reply) => weeklyReportHandler(repo, reply));
   registerProjectRoutes(app, repo);
   registerStageRoutes(app, repo);
   registerTaskRoutes(app, repo);

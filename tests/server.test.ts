@@ -30,6 +30,17 @@ describe('GET /api/projects', () => {
   });
 });
 
+describe('GET /api/report/weekly', () => {
+  it('streams a real .xlsx workbook from the board', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/report/weekly' });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-type']).toContain('spreadsheetml');
+    expect(res.rawPayload.length).toBeGreaterThan(0);
+    // xlsx is a zip — first two bytes are 'PK'.
+    expect(res.rawPayload.subarray(0, 2).toString('latin1')).toBe('PK');
+  });
+});
+
 describe('POST /api/projects', () => {
   it('creates a project from the body', async () => {
     const res = await app.inject({ method: 'POST', url: '/api/projects', payload: { name: '新專案' } });

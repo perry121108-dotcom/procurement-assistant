@@ -71,7 +71,30 @@ prisma/       schema + migrations（三表）
 `node scripts/gen-evidence.mjs` 產生測試證據 + shadow token，再跑 `agent-core check`（五閘全綠才提交）。
 詳見 `TASK.md` / `WORKLOG.md` / `PROJECT_RULES.md`。
 
+## 部署 (Deployment)
+
+容器化：`Dockerfile` 為多階段建置（安裝 → `prisma generate` → `vite build` →
+runtime），啟動時 `prisma migrate deploy` 後 `npm start`（單一進程serve SPA + API）。
+
+平台環境變數（env）契約：
+| 變數 | 說明 |
+|---|---|
+| `PORT` | 監聽埠（平台通常自動注入；預設 5181） |
+| `DATABASE_URL` | SQLite 路徑，**指向持久磁碟**才不會掉資料，例：`file:/data/app.db` |
+| `AUTH_SECRET` | session cookie 簽章密鑰（**正式環境必設**強隨機值） |
+
+平台選擇與資料持久性：
+- **保留 SQLite**：需平台提供「持久磁碟 / Volume」（Fly.io 免費、Railway 有 Volume）→ 把 `DATABASE_URL` 指到 volume 路徑。
+- **無持久磁碟的免費方案（如 Render free）**：SQLite 會在重啟時清空 → 改用 **managed Postgres**（Prisma `provider` 改 `postgresql`，本地 dev 亦同）。
+
+本機以 Docker 測試：
+```bash
+docker build -t procurement .
+docker run -p 5181:5181 -e AUTH_SECRET=$(openssl rand -hex 32) -e DATABASE_URL="file:/data/app.db" -v procurement-data:/data procurement
+```
+
 ## 路線圖
-- ✅ 前端三畫面、防呆提醒引擎、localStorage→API、真實 XLSX、資料化行事曆、完整 CRUD、搜尋/通知、後端三表、server 週報、單一來源 prod 伺服器
-- ⏳ **B14 認證 / 多人**（待決策：認證方式）
-- ⏳ **B15b 對外部署 + CI 啟用**（待決策：主機/環境）
+- ✅ 前端三畫面、防呆提醒引擎、localStorage→API、真實 XLSX、資料化行事曆、完整 CRUD、搜尋/通知
+- ✅ 後端三表、server 週報、單一來源 prod 伺服器、**B14 帳密認證**
+- ✅ 容器化部署設定（Dockerfile）
+- ⏳ **B15b 對外部署**（建立 GitHub repo → 連雲端平台；持久 DB 視平台選 SQLite-volume 或 Postgres）

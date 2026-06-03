@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.github
+*.db
+*.db-journal
+prisma/dev.db*
+.env
+shared/_*.log
+design_handoff_procurement_assistant*
+*.zip
+*.pdf

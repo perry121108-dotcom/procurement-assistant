@@ -5,6 +5,8 @@ interface Props {
   view: ViewKey;
   setView: (v: ViewKey) => void;
   accent: string;
+  user: string;
+  onLogout: () => void;
 }
 
 const NAV: Array<{ id: ViewKey; label: string; sub: string; icon: (typeof Icon)[keyof typeof Icon] }> = [
@@ -13,7 +15,7 @@ const NAV: Array<{ id: ViewKey; label: string; sub: string; icon: (typeof Icon)[
   { id: 'config', label: '時效參數設定', sub: 'Lead Time Config', icon: Icon.settings },
 ];
 
-export default function Sidebar({ view, setView, accent }: Props) {
+export default function Sidebar({ view, setView, accent, user, onLogout }: Props) {
   return (
     <aside className="flex w-[244px] shrink-0 flex-col border-r border-slate-200/80 bg-white">
       <div className="flex items-center gap-2.5 px-5 pt-5 pb-4">
@@ -59,11 +61,18 @@ export default function Sidebar({ view, setView, accent }: Props) {
           </div>
         </div>
         <div className="mt-3 flex items-center gap-2.5 px-1">
-          <div className="grid h-8 w-8 place-items-center rounded-full bg-slate-200 text-[12px] font-bold text-slate-500">陳</div>
-          <div className="leading-tight">
-            <div className="text-[12.5px] font-semibold text-slate-700">陳采購</div>
+          <div className="grid h-8 w-8 place-items-center rounded-full bg-slate-200 text-[12px] font-bold text-slate-500">
+            {user.slice(0, 1).toUpperCase()}
+          </div>
+          <div className="min-w-0 flex-1 leading-tight">
+            <div className="truncate text-[12.5px] font-semibold text-slate-700">{user}</div>
             <div className="text-[10.5px] text-slate-400">產品開發部</div>
           </div>
+          <button onClick={onLogout} title="登出" className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M15 12H3m0 0 4-4m-4 4 4 4M11 4h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
         </div>
       </div>
     </aside>

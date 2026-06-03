@@ -106,7 +106,16 @@
   看板資料不再進 localStorage（改 API 為單一真實來源），`Store`/`PersistedState` 改只存 UI 偏好（reminderLeadDays / leadTimeParams）；
   `BoardActions` 的 stage 操作改以 stageName 定位（對應後端）。今日焦點/通知仍由前端依 projects 計算。
   測試新增 `tests/apiClient.test.ts`（stub fetch 驗 URL/method/body），更新 store.test。幾何：apiClient 全為單行 arrow 守約束。
-- [x] **B13** Server 端週報（exceljs）　- [ ] **B14** 認證/多人
+- [x] **B13** Server 端週報（exceljs）　- [x] **B14** 認證/多人
+
+- [x] ARCH_PLAN phase-6-b14-auth: 本地帳密認證（團隊共用看板）—
+  Prisma 加 `User`(username unique, password_hash)。`src/server/auth.ts` 用 node:crypto scrypt 加鹽雜湊 + timingSafeEqual（純函式可測）。
+  `userRepo.ts`（介面 + memory 實作）、`repo.prisma.ts` 加 `createPrismaUserRepo`。
+  `authRoutes.ts`：POST /api/auth/register|login|logout、GET /api/auth/me，簽章 httpOnly cookie；
+  全域 preHandler 守衛 `/api/*`（放行 /api/auth、/api/health）未登入回 401。
+  `buildApp(repo, opts)` 新增可選 auth（不傳則維持無認證，既有測試不變）；`index.ts` 注入 prisma userRepo + AUTH_SECRET。
+  前端 `Login.tsx` 登入閘 + apiClient 認證函式 + Sidebar 登出；App 啟動先 `me()` 決定顯示登入或看板。
+  測試 `tests/auth.test.ts`（hash/verify 純函式 + inject 驗 401/登入/帶 cookie 放行）。幾何：handler 抽小函式守 depth≤4。
 
 - [x] ARCH_PLAN phase-6-b13-server-report: 週報移到後端 —
   `src/server/report.ts` `buildReportBuffer(repo)`：listProjects → 重用 `src/lib/exportExcel` 的 buildReportRows/buildWorkbook → writeBuffer；

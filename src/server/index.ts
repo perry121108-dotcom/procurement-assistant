@@ -2,12 +2,19 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PrismaClient } from '@prisma/client';
 import { buildApp } from './app';
-import { createPrismaRepo } from './repo.prisma';
+import { createPrismaRepo, createPrismaUserRepo } from './repo.prisma';
 import { registerStatic } from './static';
 
 async function main(): Promise<void> {
   const prisma = new PrismaClient();
-  const app = await buildApp(createPrismaRepo(prisma));
+  const cookieSecret = process.env.AUTH_SECRET ?? 'dev-insecure-secret-change-me';
+  if (!process.env.AUTH_SECRET) {
+    // eslint-disable-next-line no-console
+    console.warn('[server] AUTH_SECRET not set — using an insecure dev secret. Set AUTH_SECRET in production.');
+  }
+  const app = await buildApp(createPrismaRepo(prisma), {
+    auth: { users: createPrismaUserRepo(prisma), cookieSecret },
+  });
 
   const distDir = resolve(process.cwd(), 'dist');
   const servesSpa = existsSync(resolve(distDir, 'index.html'));

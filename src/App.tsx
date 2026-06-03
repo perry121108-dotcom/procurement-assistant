@@ -8,6 +8,7 @@ import { today as systemToday } from './lib/dates';
 import * as api from './lib/apiClient';
 import type { BoardActions } from './views/board/TrackingTable';
 import Sidebar from './components/Sidebar';
+import Login from './components/Login';
 import TopBar from './components/TopBar';
 import Toast from './components/Toast';
 import AddProjectModal from './components/AddProjectModal';
@@ -23,6 +24,7 @@ const prefs = store.load();
 
 export default function App() {
   const [projects, setProjects] = useState<Project[]>([]);
+  const [user, setUser] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [reminderLeadDays, setReminderLeadDays] = useState(prefs?.reminderLeadDays ?? DEFAULT_REMINDER_LEAD_DAYS);
@@ -43,8 +45,27 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    void refresh().finally(() => setLoading(false));
+    api
+      .me()
+      .then((u) => {
+        setUser(u.username);
+        return refresh();
+      })
+      .catch(() => setUser(null))
+      .finally(() => setLoading(false));
   }, [refresh]);
+
+  const onAuthed = (username: string) => {
+    setUser(username);
+    void refresh();
+  };
+
+  const onLogout = () => {
+    void api.logout().finally(() => {
+      setUser(null);
+      setProjects([]);
+    });
+  };
 
   useEffect(() => {
     store.save({ version: STATE_VERSION, reminderLeadDays, leadTimeParams });
@@ -100,9 +121,16 @@ export default function App() {
     setReminderLeadDays(DEFAULT_REMINDER_LEAD_DAYS);
   };
 
+  if (loading) {
+    return <div className="grid h-screen place-items-center bg-slate-100/70 text-[13px] text-slate-400">載入中…</div>;
+  }
+  if (!user) {
+    return <Login onAuthed={onAuthed} />;
+  }
+
   return (
     <div className="flex h-screen overflow-hidden bg-slate-100/70">
-      <Sidebar view={view} setView={setView} accent={ACCENT} />
+      <Sidebar view={view} setView={setView} accent={ACCENT} user={user} onLogout={onLogout} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar
@@ -119,37 +147,31 @@ export default function App() {
           {error && (
             <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[13px] font-medium text-rose-700">{error}</div>
           )}
-          {loading ? (
-            <div className="grid h-40 place-items-center text-[13px] text-slate-400">載入中…</div>
-          ) : (
-            <>
-              {view === 'dashboard' && (
-                <Dashboard
-                  projects={projects}
-                  actions={actions}
-                  highlightId={highlight}
-                  showFocus={SHOW_FOCUS}
-                  onJump={jumpTo}
-                  today={todayStr}
-                  reminderLeadDays={reminderLeadDays}
-                  query={query}
-                />
-              )}
-              {view === 'calendar' && (
-                <CalendarView accent={ACCENT} projects={projects} today={todayStr} reminderLeadDays={reminderLeadDays} />
-              )}
-              {view === 'config' && (
-                <LeadTimeView
-                  accent={ACCENT}
-                  params={leadTimeParams}
-                  reminderLeadDays={reminderLeadDays}
-                  onChangeDays={changeLeadDays}
-                  onChangeRemind={setReminderLeadDays}
-                  onReset={resetLeadTime}
-                  onSave={() => setToast('時效參數已儲存 ✓')}
-                />
-              )}
-            </>
+          {view === 'dashboard' && (
+            <Dashboard
+              projects={projects}
+              actions={actions}
+              highlightId={highlight}
+              showFocus={SHOW_FOCUS}
+              onJump={jumpTo}
+              today={todayStr}
+              reminderLeadDays={reminderLeadDays}
+              query={query}
+            />
+          )}
+          {view === 'calendar' && (
+            <CalendarView accent={ACCENT} projects={projects} today={todayStr} reminderLeadDays={reminderLeadDays} />
+          )}
+          {view === 'config' && (
+            <LeadTimeView
+              accent={ACCENT}
+              params={leadTimeParams}
+              reminderLeadDays={reminderLeadDays}
+              onChangeDays={changeLeadDays}
+              onChangeRemind={setReminderLeadDays}
+              onReset={resetLeadTime}
+              onSave={() => setToast('時效參數已儲存 ✓')}
+            />
           )}
         </div>
       </div>

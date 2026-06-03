@@ -1,10 +1,22 @@
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import cors from '@fastify/cors';
+import cookie from '@fastify/cookie';
 import type { StatusKey } from '../types';
 import { today as systemToday } from '../lib/dates';
 import type { NewProjectBody } from './model';
 import type { ProjectRepo } from './repo';
+import type { UserRepo } from './userRepo';
+import { registerAuthRoutes, requireAuth } from './authRoutes';
 import { buildReportBuffer } from './report';
+
+export interface AuthConfig {
+  users: UserRepo;
+  cookieSecret: string;
+}
+
+export interface BuildAppOptions {
+  auth?: AuthConfig;
+}
 
 async function createProjectHandler(repo: ProjectRepo, body: unknown, reply: FastifyReply) {
   const b = (body ?? {}) as Partial<NewProjectBody>;
@@ -91,10 +103,17 @@ function registerRoutes(app: FastifyInstance, repo: ProjectRepo): void {
   registerTaskRoutes(app, repo);
 }
 
-/** Build a Fastify instance bound to the given repository (test seam). */
-export async function buildApp(repo: ProjectRepo): Promise<FastifyInstance> {
+/** Build a Fastify instance bound to the given repository (test seam). When
+ *  `opts.auth` is supplied, cookie-session auth is registered and /api routes
+ *  (except /api/auth, /api/health) require a valid session. */
+export async function buildApp(repo: ProjectRepo, opts: BuildAppOptions = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: false });
-  await app.register(cors, { origin: true });
+  await app.register(cors, { origin: true, credentials: true });
+  if (opts.auth) {
+    await app.register(cookie, { secret: opts.auth.cookieSecret });
+    registerAuthRoutes(app, opts.auth.users);
+    requireAuth(app);
+  }
   registerRoutes(app, repo);
   return app;
 }

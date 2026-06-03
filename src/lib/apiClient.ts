@@ -22,6 +22,17 @@ async function send(url: string, method: string, body?: unknown): Promise<void> 
   if (!res.ok) throw new Error(`API ${res.status} ${method} ${url}`);
 }
 
+export interface AuthUser {
+  username: string;
+}
+
+export const me = (): Promise<AuthUser> => getJson<AuthUser>('/api/auth/me');
+export const login = (username: string, password: string): Promise<void> =>
+  send('/api/auth/login', 'POST', { username, password });
+export const register = (username: string, password: string): Promise<void> =>
+  send('/api/auth/register', 'POST', { username, password });
+export const logout = (): Promise<void> => send('/api/auth/logout', 'POST', {});
+
 export const getProjects = (): Promise<Project[]> => getJson<Project[]>('/api/projects');
 export const getReminders = (): Promise<ReminderRow[]> => getJson<ReminderRow[]>('/api/reminders');
 

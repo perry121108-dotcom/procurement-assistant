@@ -3,6 +3,7 @@ import type { Project, Stage, StatusKey, Task } from '../types';
 import { newProjectStages } from '../data/seed';
 import type { NewProjectBody, ReminderRow, TaskPatchBody } from './model';
 import type { ProjectRepo } from './repo';
+import type { UserRepo } from './userRepo';
 import { computeTaskTrigger } from './triggers';
 
 interface TaskRow {
@@ -175,6 +176,15 @@ async function listRemindersP(prisma: PrismaClient): Promise<ReminderRow[]> {
     reminderContent: r.reminderContent,
     isCompleted: r.isCompleted,
   }));
+}
+
+/** Production UserRepo backed by Prisma. */
+export function createPrismaUserRepo(prisma: PrismaClient): UserRepo {
+  return {
+    findByUsername: (username) => prisma.user.findUnique({ where: { username } }),
+    findById: (id) => prisma.user.findUnique({ where: { id } }),
+    create: (username, passwordHash) => prisma.user.create({ data: { username, passwordHash } }),
+  };
 }
 
 /** Production ProjectRepo backed by Prisma + SQLite (PDF three-table schema). */

@@ -13,9 +13,12 @@
 
 ```bash
 npm install            # 安裝（postinstall 會自動 prisma generate）
-npm run db:migrate     # 建立 SQLite 結構 (prisma/dev.db)
+# 本機需一個 PostgreSQL，並在 .env 設：DATABASE_URL="postgresql://user:pass@localhost:5432/procurement"
+npm run db:push        # 依 schema 建立資料表（PostgreSQL）
 npx tsx scripts/seed-db.ts   # （選用）灌入示範看板資料
 ```
+
+> 資料庫為 **PostgreSQL**（雲端部署需持久 DB）。本機開發請備一個本地 Postgres 並設 `DATABASE_URL`。
 
 ### 開發模式（前後端分離，Vite proxy）
 ```bash
@@ -97,4 +100,4 @@ docker run -p 5181:5181 -e AUTH_SECRET=$(openssl rand -hex 32) -e DATABASE_URL="
 - ✅ 前端三畫面、防呆提醒引擎、localStorage→API、真實 XLSX、資料化行事曆、完整 CRUD、搜尋/通知
 - ✅ 後端三表、server 週報、單一來源 prod 伺服器、**B14 帳密認證**
 - ✅ 容器化部署設定（Dockerfile）
-- ⏳ **B15b 對外部署**（建立 GitHub repo → 連雲端平台；持久 DB 視平台選 SQLite-volume 或 Postgres）
+- ✅ **B15b 對外部署設定**：PostgreSQL + `render.yaml` Blueprint（Render free Postgres + Docker web service）

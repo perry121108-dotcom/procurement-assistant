@@ -18,5 +18,5 @@ ENV NODE_ENV=production
 # For durable SQLite, point DATABASE_URL at a mounted volume, e.g. file:/data/app.db
 COPY --from=build /app ./
 EXPOSE 5181
-# Apply migrations to the (possibly empty volume) DB, then serve SPA + API.
-CMD ["sh", "-c", "npx prisma migrate deploy && npm start"]
+# Sync the schema to the Postgres DB (idempotent), then serve SPA + API.
+CMD ["sh", "-c", "npx prisma db push --skip-generate && npm start"]

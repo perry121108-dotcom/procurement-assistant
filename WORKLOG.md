@@ -1,13 +1,13 @@
 # WORKLOG
 
-## 2026-06-03T11:31:22.075Z — Builder: 採購助理 — B13 hotfix（exceljs CJS/ESM interop，server 端 Workbook 建構）
+## 2026-06-03T11:49:07.048Z — Builder: 採購助理 — Phase 7 B15a（單一來源 prod 伺服器：Fastify serve SPA）
 
 - **角色**：Builder
 - next_role: Tester
 - 所有 System Prompt 外置於 `prompts/` 目錄（agent-core 鐵律）。
 - prompts_directory_path: prompts
 - 交付：React + Vite + TS + Tailwind；純函式邏輯置於 `src/lib/` 並以 vitest 覆蓋。
-- 自測：tsc --noEmit / vite build / vitest 全部 exit=0；92 案全綠（per-case ✓ == declared 92）。
+- 自測：tsc --noEmit / vite build / vitest 全部 exit=0；96 案全綠（per-case ✓ == declared 96）。
 
 ### `<Execution_Evidence>`
 
@@ -35,20 +35,21 @@ RUN  v1.6.1 D:/採購助理
  ✓ tests/store.test.ts > serialize / deserialize (UI prefs) > returns null on malformed JSON
  ✓ tests/store.test.ts > serialize / deserialize (UI prefs) > returns null on a version mismatch
  ✓ tests/store.test.ts > serialize / deserialize (UI prefs) > defaults reminderLeadDays when missing
+ ✓ tests/focus.test.ts > buildDailyFocus > includes followup, overdue and dueSoon but not upcoming
+ ✓ tests/focus.test.ts > buildDailyFocus > orders overdue before dueSoon before followup
+ ✓ tests/focus.test.ts > buildDailyFocus > is empty when nothing is pending
+ ✓ tests/focus.test.ts > buildDailyFocus dedup > keeps the higher-priority reason for a task that is both followup and overdue
  ✓ tests/apiClient.test.ts > apiClient > getProjects GETs /api/projects
  ✓ tests/apiClient.test.ts > apiClient > patchTask PATCHes the task with a JSON body
  ✓ tests/apiClient.test.ts > apiClient > addTask POSTs the stage name
  ✓ tests/apiClient.test.ts > apiClient > deleteStage URL-encodes the stage name in the query
  ✓ tests/apiClient.test.ts > apiClient > createProject POSTs the input
  ✓ tests/apiClient.test.ts > apiClient > throws on a non-OK response
- ✓ tests/reminders.test.ts > computeTriggerDate > is completion date plus lead days
- ✓ tests/reminders.test.ts > classifyReminder > flags a past trigger as overdue
- ✓ tests/reminders.test.ts > classifyReminder > flags today as dueSoon
- ✓ tests/reminders.test.ts > classifyReminder > flags within the lead window as dueSoon
- ✓ tests/reminders.test.ts > classifyReminder > flags beyond the window as upcoming
- ✓ tests/reminders.test.ts > buildReminders > excludes tasks without dates
- ✓ tests/reminders.test.ts > buildReminders > sorts by trigger date ascending
- ✓ tests/reminders.test.ts > buildReminders > computes daysUntil and class
+ ✓ tests/search.test.ts > filterBoard > returns every project for an empty query
+ ✓ tests/search.test.ts > filterBoard > keeps a whole project when it matches by tag
+ ✓ tests/search.test.ts > filterBoard > narrows to only matching tasks when the project itself does not match
+ ✓ tests/search.test.ts > filterBoard > matches against remark text and is case-insensitive
+ ✓ tests/search.test.ts > filterBoard > returns an empty list when nothing matches
  ✓ tests/calendar.test.ts > buildMonthCells > pads leading blanks to the first weekday (June 2026 starts Monday)
  ✓ tests/calendar.test.ts > buildMonthCells > produces a grid whose length is a multiple of 7
  ✓ tests/calendar.test.ts > buildMonthCells > contains all 30 days of June
@@ -57,25 +58,14 @@ RUN  v1.6.1 D:/採購助理
  ✓ tests/calendar.test.ts > isoDateKey > keeps two-digit days intact
  ✓ tests/calendar.test.ts > tasksToEvents > keys events by trigger date and skips undated tasks
  ✓ tests/calendar.test.ts > tasksToEvents > colours overdue events red and others with the project accent
- ✓ tests/focus.test.ts > buildDailyFocus > includes followup, overdue and dueSoon but not upcoming
- ✓ tests/focus.test.ts > buildDailyFocus > orders overdue before dueSoon before followup
- ✓ tests/focus.test.ts > buildDailyFocus > is empty when nothing is pending
- ✓ tests/focus.test.ts > buildDailyFocus dedup > keeps the higher-priority reason for a task that is both followup and overdue
- ✓ tests/stats.test.ts > projectStats > counts the seeded P1 board correctly
- ✓ tests/stats.test.ts > projectStats > counts the seeded P2 board correctly
- ✓ tests/stats.test.ts > projectStats > treats both received and done as completed
- ✓ tests/stats.test.ts > projectStats > returns zero pct for an empty project
- ✓ tests/stats.test.ts > aggregateStats > sums counters across all projects
- ✓ tests/stats.test.ts > aggregateStats > computes a whole-portfolio completion percentage
- ✓ tests/stats.test.ts > aggregateStats > is zero-safe with no projects
- ✓ tests/search.test.ts > filterBoard > returns every project for an empty query
- ✓ tests/search.test.ts > filterBoard > keeps a whole project when it matches by tag
- ✓ tests/search.test.ts > filterBoard > narrows to only matching tasks when the project itself does not match
- ✓ tests/search.test.ts > filterBoard > matches against remark text and is case-insensitive
- ✓ tests/search.test.ts > filterBoard > returns an empty list when nothing matches
- ✓ tests/notifications.test.ts > buildNotifications > surfaces overdue and dueSoon but not upcoming reminders
- ✓ tests/notifications.test.ts > buildNotifications > includes an overdue alert
- ✓ tests/notifications.test.ts > buildNotifications > widens with a larger reminder window
+ ✓ tests/reminders.test.ts > computeTriggerDate > is completion date plus lead days
+ ✓ tests/reminders.test.ts > classifyReminder > flags a past trigger as overdue
+ ✓ tests/reminders.test.ts > classifyReminder > flags today as dueSoon
+ ✓ tests/reminders.test.ts > classifyReminder > flags within the lead window as dueSoon
+ ✓ tests/reminders.test.ts > classifyReminder > flags beyond the window as upcoming
+ ✓ tests/reminders.test.ts > buildReminders > excludes tasks without dates
+ ✓ tests/reminders.test.ts > buildReminders > sorts by trigger date ascending
+ ✓ tests/reminders.test.ts > buildReminders > computes daysUntil and class
  ✓ tests/projects.test.ts > setTaskStatus > updates the targeted task status
  ✓ tests/projects.test.ts > setTaskStatus > stamps completionDate=today when completing an undated task
  ✓ tests/projects.test.ts > setTaskStatus > does not overwrite an existing completionDate
@@ -86,6 +76,9 @@ RUN  v1.6.1 D:/採購助理
  ✓ tests/projects.test.ts > remark / completion date / lead time setters > clamps negative lead time to zero
  ✓ tests/projects.test.ts > makeProject > seeds a new project with the standard stage template
  ✓ tests/projects.test.ts > makeProject > falls back to a default accent colour
+ ✓ tests/notifications.test.ts > buildNotifications > surfaces overdue and dueSoon but not upcoming reminders
+ ✓ tests/notifications.test.ts > buildNotifications > includes an overdue alert
+ ✓ tests/notifications.test.ts > buildNotifications > widens with a larger reminder window
  ✓ tests/crud.test.ts > task CRUD > renames a task
  ✓ tests/crud.test.ts > task CRUD > deletes a task
  ✓ tests/crud.test.ts > task CRUD > adds a task to a stage with a fresh id
@@ -95,6 +88,17 @@ RUN  v1.6.1 D:/採購助理
  ✓ tests/crud.test.ts > stage & project CRUD > appends a stage seeded with one task
  ✓ tests/crud.test.ts > stage & project CRUD > renames a project
  ✓ tests/crud.test.ts > stage & project CRUD > deletes a project
+ ✓ tests/stats.test.ts > projectStats > counts the seeded P1 board correctly
+ ✓ tests/stats.test.ts > projectStats > counts the seeded P2 board correctly
+ ✓ tests/stats.test.ts > projectStats > treats both received and done as completed
+ ✓ tests/stats.test.ts > projectStats > returns zero pct for an empty project
+ ✓ tests/stats.test.ts > aggregateStats > sums counters across all projects
+ ✓ tests/stats.test.ts > aggregateStats > computes a whole-portfolio completion percentage
+ ✓ tests/stats.test.ts > aggregateStats > is zero-safe with no projects
+ ✓ tests/static.test.ts > single-origin static serving > serves the SPA shell at the root
+ ✓ tests/static.test.ts > single-origin static serving > falls back to the SPA shell for unknown non-api routes
+ ✓ tests/static.test.ts > single-origin static serving > still returns JSON 404 for unknown api routes
+ ✓ tests/static.test.ts > single-origin static serving > still serves the API
  ✓ tests/exportExcel.test.ts > buildReportRows > emits one row per task (21 tasks)
  ✓ tests/exportExcel.test.ts > buildReportRows > maps status to a Chinese label and carries brand/code
  ✓ tests/exportExcel.test.ts > buildReportRows > fills completion and trigger dates for dated tasks
@@ -114,12 +118,12 @@ RUN  v1.6.1 D:/採購助理
  ✓ tests/server.test.ts > CRUD parity endpoints > deletes a stage
  ✓ tests/server.test.ts > CRUD parity endpoints > deletes a project (404 thereafter)
 
- Test Files  13 passed (13)
-      Tests  92 passed (92)
-   Start at  19:31:20
-   Duration  1.04s (transform 754ms, setup 2ms, collect 1.37s, tests 585ms, environment 3ms, prepare 3.98s)
+ Test Files  14 passed (14)
+      Tests  96 passed (96)
+   Start at  19:49:05
+   Duration  1.00s (transform 764ms, setup 0ms, collect 1.58s, tests 714ms, environment 3ms, prepare 3.75s)
 
-shadow_token: f1d39e2fbd2c8cca7a81d2aa60b14f4897ecf48bbf2780948e96c34d55a4f57d
+shadow_token: 58a7eee226c2a6df6d91f4d6666cbe449a9193a3037ef8843ffd0fe64c949296
 ```
 
-> Phase 14 shadow_token 綁定當前 HEAD SHA（790af4bae2a6…）＋分鐘時戳＋1 個變更原始碼檔的 sha256 指紋。
+> Phase 14 shadow_token 綁定當前 HEAD SHA（5d7e1d08f30d…）＋分鐘時戳＋3 個變更原始碼檔的 sha256 指紋。

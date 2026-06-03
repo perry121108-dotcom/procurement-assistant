@@ -130,6 +130,13 @@
   測試 `tests/server.test.ts` 以 `app.inject()` + memory repo（免 DB、確定性）。幾何：route handler 抽成 module 函式守 depth≤4。
 
 ### Phase 7 — 部署與 CI（P2）
-- [ ] **B15** 部署 + agent-core CI 閘口上線
+- [/] **B15** 部署 + agent-core CI 閘口上線 — B15a 單一來源 prod 伺服器（本機可逆）/ B15b 對外部署(待環境決策)
+
+- [x] ARCH_PLAN phase-7-b15a-single-origin: 讓 Fastify 同時serve 編譯後 SPA 達單一來源 —
+  新增 `src/server/static.ts` `registerStatic(app, dir)`：以 `@fastify/static`(wildcard:false) serve `dist/`，
+  並設 notFound fallback（非 `/api` → 回 `index.html` 供 SPA；`/api/*` 未命中 → 404 JSON）。
+  `index.ts` 於 `dist/` 存在時註冊；新增 `start` script。dev 仍用 Vite proxy，prod 為單進程 `:5181`。
+  測試 `tests/static.test.ts`（暫存目錄放 index.html，驗 GET / 回 SPA、未知 /api 回 404）。幾何：小函式守 depth≤4。
+  > B15b（對外部署目標）與 B14（認證）待你決策，不自行執行。
 
 > **PM → Architect 交接**：`next_role: Architect`。下一步請 Architect 凍結 `Task` / `Reminder` 型別簽名（Phase 3 風險首位），產出 `shared/architect_out.json`。

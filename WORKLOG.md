@@ -1,6 +1,6 @@
 # WORKLOG
 
-## 2026-06-03T11:26:05.755Z — Builder: 採購助理 — Phase 6 B13（server 端週報 API + 前端去 exceljs）
+## 2026-06-03T11:31:22.075Z — Builder: 採購助理 — B13 hotfix（exceljs CJS/ESM interop，server 端 Workbook 建構）
 
 - **角色**：Builder
 - next_role: Tester
@@ -21,11 +21,6 @@ $ npx vite build
 $ npx vitest run --reporter=verbose
 RUN  v1.6.1 D:/採購助理
 
- ✓ tests/store.test.ts > serialize / deserialize (UI prefs) > round-trips reminder lead days
- ✓ tests/store.test.ts > serialize / deserialize (UI prefs) > round-trips lead-time params
- ✓ tests/store.test.ts > serialize / deserialize (UI prefs) > returns null on malformed JSON
- ✓ tests/store.test.ts > serialize / deserialize (UI prefs) > returns null on a version mismatch
- ✓ tests/store.test.ts > serialize / deserialize (UI prefs) > defaults reminderLeadDays when missing
  ✓ tests/dates.test.ts > addDays > adds within a month
  ✓ tests/dates.test.ts > addDays > rolls across a year boundary
  ✓ tests/dates.test.ts > addDays > subtracts with a negative offset
@@ -35,10 +30,11 @@ RUN  v1.6.1 D:/採購助理
  ✓ tests/dates.test.ts > isValidDate > accepts a real date
  ✓ tests/dates.test.ts > isValidDate > rejects a non-ISO format
  ✓ tests/dates.test.ts > isValidDate > rejects an impossible day
- ✓ tests/focus.test.ts > buildDailyFocus > includes followup, overdue and dueSoon but not upcoming
- ✓ tests/focus.test.ts > buildDailyFocus > orders overdue before dueSoon before followup
- ✓ tests/focus.test.ts > buildDailyFocus > is empty when nothing is pending
- ✓ tests/focus.test.ts > buildDailyFocus dedup > keeps the higher-priority reason for a task that is both followup and overdue
+ ✓ tests/store.test.ts > serialize / deserialize (UI prefs) > round-trips reminder lead days
+ ✓ tests/store.test.ts > serialize / deserialize (UI prefs) > round-trips lead-time params
+ ✓ tests/store.test.ts > serialize / deserialize (UI prefs) > returns null on malformed JSON
+ ✓ tests/store.test.ts > serialize / deserialize (UI prefs) > returns null on a version mismatch
+ ✓ tests/store.test.ts > serialize / deserialize (UI prefs) > defaults reminderLeadDays when missing
  ✓ tests/apiClient.test.ts > apiClient > getProjects GETs /api/projects
  ✓ tests/apiClient.test.ts > apiClient > patchTask PATCHes the task with a JSON body
  ✓ tests/apiClient.test.ts > apiClient > addTask POSTs the stage name
@@ -53,9 +49,18 @@ RUN  v1.6.1 D:/採購助理
  ✓ tests/reminders.test.ts > buildReminders > excludes tasks without dates
  ✓ tests/reminders.test.ts > buildReminders > sorts by trigger date ascending
  ✓ tests/reminders.test.ts > buildReminders > computes daysUntil and class
- ✓ tests/notifications.test.ts > buildNotifications > surfaces overdue and dueSoon but not upcoming reminders
- ✓ tests/notifications.test.ts > buildNotifications > includes an overdue alert
- ✓ tests/notifications.test.ts > buildNotifications > widens with a larger reminder window
+ ✓ tests/calendar.test.ts > buildMonthCells > pads leading blanks to the first weekday (June 2026 starts Monday)
+ ✓ tests/calendar.test.ts > buildMonthCells > produces a grid whose length is a multiple of 7
+ ✓ tests/calendar.test.ts > buildMonthCells > contains all 30 days of June
+ ✓ tests/calendar.test.ts > buildMonthCells > handles February of a leap year (29 days)
+ ✓ tests/calendar.test.ts > isoDateKey > zero-pads month and day
+ ✓ tests/calendar.test.ts > isoDateKey > keeps two-digit days intact
+ ✓ tests/calendar.test.ts > tasksToEvents > keys events by trigger date and skips undated tasks
+ ✓ tests/calendar.test.ts > tasksToEvents > colours overdue events red and others with the project accent
+ ✓ tests/focus.test.ts > buildDailyFocus > includes followup, overdue and dueSoon but not upcoming
+ ✓ tests/focus.test.ts > buildDailyFocus > orders overdue before dueSoon before followup
+ ✓ tests/focus.test.ts > buildDailyFocus > is empty when nothing is pending
+ ✓ tests/focus.test.ts > buildDailyFocus dedup > keeps the higher-priority reason for a task that is both followup and overdue
  ✓ tests/stats.test.ts > projectStats > counts the seeded P1 board correctly
  ✓ tests/stats.test.ts > projectStats > counts the seeded P2 board correctly
  ✓ tests/stats.test.ts > projectStats > treats both received and done as completed
@@ -68,6 +73,9 @@ RUN  v1.6.1 D:/採購助理
  ✓ tests/search.test.ts > filterBoard > narrows to only matching tasks when the project itself does not match
  ✓ tests/search.test.ts > filterBoard > matches against remark text and is case-insensitive
  ✓ tests/search.test.ts > filterBoard > returns an empty list when nothing matches
+ ✓ tests/notifications.test.ts > buildNotifications > surfaces overdue and dueSoon but not upcoming reminders
+ ✓ tests/notifications.test.ts > buildNotifications > includes an overdue alert
+ ✓ tests/notifications.test.ts > buildNotifications > widens with a larger reminder window
  ✓ tests/projects.test.ts > setTaskStatus > updates the targeted task status
  ✓ tests/projects.test.ts > setTaskStatus > stamps completionDate=today when completing an undated task
  ✓ tests/projects.test.ts > setTaskStatus > does not overwrite an existing completionDate
@@ -87,14 +95,6 @@ RUN  v1.6.1 D:/採購助理
  ✓ tests/crud.test.ts > stage & project CRUD > appends a stage seeded with one task
  ✓ tests/crud.test.ts > stage & project CRUD > renames a project
  ✓ tests/crud.test.ts > stage & project CRUD > deletes a project
- ✓ tests/calendar.test.ts > buildMonthCells > pads leading blanks to the first weekday (June 2026 starts Monday)
- ✓ tests/calendar.test.ts > buildMonthCells > produces a grid whose length is a multiple of 7
- ✓ tests/calendar.test.ts > buildMonthCells > contains all 30 days of June
- ✓ tests/calendar.test.ts > buildMonthCells > handles February of a leap year (29 days)
- ✓ tests/calendar.test.ts > isoDateKey > zero-pads month and day
- ✓ tests/calendar.test.ts > isoDateKey > keeps two-digit days intact
- ✓ tests/calendar.test.ts > tasksToEvents > keys events by trigger date and skips undated tasks
- ✓ tests/calendar.test.ts > tasksToEvents > colours overdue events red and others with the project accent
  ✓ tests/exportExcel.test.ts > buildReportRows > emits one row per task (21 tasks)
  ✓ tests/exportExcel.test.ts > buildReportRows > maps status to a Chinese label and carries brand/code
  ✓ tests/exportExcel.test.ts > buildReportRows > fills completion and trigger dates for dated tasks
@@ -116,10 +116,10 @@ RUN  v1.6.1 D:/採購助理
 
  Test Files  13 passed (13)
       Tests  92 passed (92)
-   Start at  19:26:04
-   Duration  941ms (transform 649ms, setup 1ms, collect 1.21s, tests 570ms, environment 2ms, prepare 3.44s)
+   Start at  19:31:20
+   Duration  1.04s (transform 754ms, setup 2ms, collect 1.37s, tests 585ms, environment 3ms, prepare 3.98s)
 
-shadow_token: cea9f000bab1594bdf029e8e8e7285536432233dfbb7222a04e6182d8c963a2f
+shadow_token: f1d39e2fbd2c8cca7a81d2aa60b14f4897ecf48bbf2780948e96c34d55a4f57d
 ```
 
-> Phase 14 shadow_token 綁定當前 HEAD SHA（50507a2f033e…）＋分鐘時戳＋6 個變更原始碼檔的 sha256 指紋。
+> Phase 14 shadow_token 綁定當前 HEAD SHA（790af4bae2a6…）＋分鐘時戳＋1 個變更原始碼檔的 sha256 指紋。

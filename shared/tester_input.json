@@ -4,9 +4,9 @@
     "bootstrapped_at": "2026-06-02T11:35:00.804Z"
   },
   "latest_compiled_payload": {
-    "compiled_at": "2026-06-03T11:26:05.919Z",
+    "compiled_at": "2026-06-03T11:31:22.238Z",
     "gate_role": "Builder",
-    "source_section": "2026-06-03T11:26:05.755Z — Builder: 採購助理 — Phase 6 B13（server 端週報 API + 前端去 exceljs）",
+    "source_section": "2026-06-03T11:31:22.075Z — Builder: 採購助理 — B13 hotfix（exceljs CJS/ESM interop，server 端 Workbook 建構）",
     "next_role": "Tester",
     "prompts_directory_path": "prompts",
     "evidence_log_chars": 8105

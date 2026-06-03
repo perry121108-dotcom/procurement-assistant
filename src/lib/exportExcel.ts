@@ -55,9 +55,14 @@ function rowValues(r: ReportRow): string[] {
   return [r.brand, r.project, r.code, r.stage, r.task, r.status, r.completionDate, r.triggerDate, r.remark];
 }
 
-/** Lazy-load exceljs so it is split into its own chunk, fetched only on export. */
-async function loadExcel() {
-  return import('exceljs');
+/**
+ * Lazy-load exceljs, normalizing CJS/ESM interop: under Node (tsx) the module's
+ * members land on `.default`, under Vite they are top-level. Pick whichever
+ * exposes the `Workbook` constructor.
+ */
+async function loadExcel(): Promise<typeof ExcelJSNS> {
+  const mod = (await import('exceljs')) as unknown as { default?: typeof ExcelJSNS } & typeof ExcelJSNS;
+  return mod.default ?? mod;
 }
 
 function styleHeader(row: ExcelJSNS.Row): void {

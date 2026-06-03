@@ -97,7 +97,15 @@
 
 ### Phase 6 — 後端升級（P2）
 - [x] **B11** Node+TS + SQLite + Prisma 實作 PDF 三表（Project / Project_Task / System_Reminder）
-- [ ] **B12** 前端改接 API（取代 localStorage）　- [ ] **B13** Server 端週報（exceljs）　- [ ] **B14** 認證/多人
+- [/] **B12** 前端改接 API（取代 localStorage）— 分 B12a 後端對等 / B12b 前端接線
+- [ ] **B13** Server 端週報（exceljs）　- [ ] **B14** 認證/多人
+
+- [x] ARCH_PLAN phase-6-b12a-api-parity: 後端補齊 CRUD 對等端點以支援純 API 前端 —
+  `ProjectRepo` 新增 renameProject/deleteProject、addStage/renameStage/deleteStage（以 stageName 定位）、
+  addTask/deleteTask、patchTask 擴充 name。memory repo 改「state + module 函式」模式（避免 factory 物件區塊 >60 行），
+  重用 `src/lib/projects` reducer（stageName→index 轉換）；prisma repo 以 updateMany/deleteMany/create 對 stageName 操作。
+  `app.ts` 新增路由：PATCH/DELETE /api/projects/:pid、POST/PATCH/DELETE /api/projects/:pid/stages、
+  POST /api/projects/:pid/tasks、DELETE /api/projects/:pid/tasks/:tid。測試擴充 server.test。幾何：handler 抽 module 函式守 depth≤4。
 
 - [x] ARCH_PLAN phase-6-backend: 後端置於 `src/server/`（受治理閘口管轄），採 Fastify + Prisma(6) + SQLite。
   `prisma/schema.prisma` 定義 PDF 三表（snake_case @map）。可注入 `ProjectRepo` 介面：

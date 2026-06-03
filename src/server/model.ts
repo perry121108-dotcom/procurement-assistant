@@ -18,4 +18,5 @@ export interface NewProjectBody {
 export interface TaskPatchBody {
   status?: StatusKey;
   remark?: string;
+  name?: string;
 }

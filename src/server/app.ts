@@ -25,12 +25,61 @@ async function patchTaskHandler(repo: ProjectRepo, req: FastifyRequest, reply: F
   return task;
 }
 
-function registerRoutes(app: FastifyInstance, repo: ProjectRepo): void {
-  app.get('/api/health', async () => ({ ok: true }));
+async function okOr404(reply: FastifyReply, value: unknown) {
+  if (value === null || value === false) {
+    reply.code(404);
+    return { error: 'not found' };
+  }
+  return value;
+}
+
+function pidOf(req: FastifyRequest): string {
+  return (req.params as { pid: string }).pid;
+}
+
+function registerProjectRoutes(app: FastifyInstance, repo: ProjectRepo): void {
   app.get('/api/projects', async () => repo.listProjects());
   app.post('/api/projects', async (req, reply) => createProjectHandler(repo, req.body, reply));
+  app.patch('/api/projects/:pid', async (req, reply) => {
+    const name = ((req.body ?? {}) as { name?: string }).name ?? '';
+    return okOr404(reply, await repo.renameProject(pidOf(req), name));
+  });
+  app.delete('/api/projects/:pid', async (req, reply) => okOr404(reply, await repo.deleteProject(pidOf(req))));
+}
+
+function registerStageRoutes(app: FastifyInstance, repo: ProjectRepo): void {
+  app.post('/api/projects/:pid/stages', async (req, reply) => {
+    const name = ((req.body ?? {}) as { name?: string }).name ?? '新階段';
+    return okOr404(reply, await repo.addStage(pidOf(req), name));
+  });
+  app.patch('/api/projects/:pid/stages', async (req, reply) => {
+    const b = (req.body ?? {}) as { from?: string; to?: string };
+    return okOr404(reply, await repo.renameStage(pidOf(req), b.from ?? '', b.to ?? ''));
+  });
+  app.delete('/api/projects/:pid/stages', async (req, reply) => {
+    const name = (req.query as { name?: string }).name ?? '';
+    return okOr404(reply, await repo.deleteStage(pidOf(req), name));
+  });
+}
+
+function registerTaskRoutes(app: FastifyInstance, repo: ProjectRepo): void {
+  app.post('/api/projects/:pid/tasks', async (req, reply) => {
+    const b = (req.body ?? {}) as { stageName?: string; name?: string };
+    return okOr404(reply, await repo.addTask(pidOf(req), b.stageName ?? '', b.name ?? '新任務'));
+  });
   app.patch('/api/projects/:pid/tasks/:tid', async (req, reply) => patchTaskHandler(repo, req, reply));
+  app.delete('/api/projects/:pid/tasks/:tid', async (req, reply) => {
+    const { tid } = req.params as { pid: string; tid: string };
+    return okOr404(reply, await repo.deleteTask(pidOf(req), tid));
+  });
+}
+
+function registerRoutes(app: FastifyInstance, repo: ProjectRepo): void {
+  app.get('/api/health', async () => ({ ok: true }));
   app.get('/api/reminders', async () => repo.listReminders());
+  registerProjectRoutes(app, repo);
+  registerStageRoutes(app, repo);
+  registerTaskRoutes(app, repo);
 }
 
 /** Build a Fastify instance bound to the given repository (test seam). */

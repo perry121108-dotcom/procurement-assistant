@@ -9,7 +9,14 @@ import type { NewProjectBody, ReminderRow, TaskPatchBody } from './model';
 export interface ProjectRepo {
   listProjects(): Promise<Project[]>;
   createProject(body: NewProjectBody): Promise<Project>;
-  /** Patch a task's status/remark; recomputes its System_Reminder. Null if missing. */
+  renameProject(pid: string, name: string): Promise<Project | null>;
+  deleteProject(pid: string): Promise<boolean>;
+  addStage(pid: string, name: string): Promise<Project | null>;
+  renameStage(pid: string, from: string, to: string): Promise<Project | null>;
+  deleteStage(pid: string, name: string): Promise<Project | null>;
+  addTask(pid: string, stageName: string, name: string): Promise<Project | null>;
+  deleteTask(pid: string, tid: string): Promise<boolean>;
+  /** Patch a task's status/remark/name; recomputes its System_Reminder. Null if missing. */
   patchTask(pid: string, tid: string, patch: TaskPatchBody, today: string): Promise<Task | null>;
   listReminders(): Promise<ReminderRow[]>;
 }

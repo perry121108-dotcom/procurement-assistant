@@ -61,4 +61,40 @@ describe('PATCH /api/projects/:pid/tasks/:tid', () => {
     const res = await app.inject({ method: 'PATCH', url: '/api/projects/p1/tasks/zzz', payload: { remark: 'x' } });
     expect(res.statusCode).toBe(404);
   });
+
+  it('renames a task via name patch', async () => {
+    const res = await app.inject({ method: 'PATCH', url: '/api/projects/p1/tasks/t1', payload: { name: 'EMC 改名' } });
+    expect(res.json().name).toBe('EMC 改名');
+  });
+});
+
+describe('CRUD parity endpoints', () => {
+  it('renames a project', async () => {
+    const res = await app.inject({ method: 'PATCH', url: '/api/projects/p1', payload: { name: 'P1 改名' } });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().name).toBe('P1 改名');
+  });
+
+  it('adds a stage then a task into it', async () => {
+    const add = await app.inject({ method: 'POST', url: '/api/projects/p1/stages', payload: { name: '新階段X' } });
+    expect(add.statusCode).toBe(200);
+    const proj = add.json();
+    expect(proj.stages.some((s: { name: string }) => s.name === '新階段X')).toBe(true);
+    const addTask = await app.inject({ method: 'POST', url: '/api/projects/p1/tasks', payload: { stageName: '新階段X', name: '任務Y' } });
+    const stage = addTask.json().stages.find((s: { name: string }) => s.name === '新階段X');
+    expect(stage.tasks.some((t: { name: string }) => t.name === '任務Y')).toBe(true);
+  });
+
+  it('deletes a stage', async () => {
+    const res = await app.inject({ method: 'DELETE', url: '/api/projects/p1/stages?name=' + encodeURIComponent('新階段X') });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().stages.some((s: { name: string }) => s.name === '新階段X')).toBe(false);
+  });
+
+  it('deletes a project (404 thereafter)', async () => {
+    const del = await app.inject({ method: 'DELETE', url: '/api/projects/p1' });
+    expect(del.statusCode).toBe(200);
+    const again = await app.inject({ method: 'DELETE', url: '/api/projects/p1' });
+    expect(again.statusCode).toBe(404);
+  });
 });

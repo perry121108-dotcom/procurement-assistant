@@ -4,11 +4,11 @@
     "bootstrapped_at": "2026-06-02T11:35:00.804Z"
   },
   "latest_compiled_payload": {
-    "compiled_at": "2026-06-03T10:50:02.309Z",
+    "compiled_at": "2026-06-03T11:10:06.034Z",
     "gate_role": "Builder",
-    "source_section": "2026-06-03T10:50:02.124Z — Builder: 採購助理 — Phase 6 B12a（後端 CRUD 端點對等）",
+    "source_section": "2026-06-03T11:10:05.863Z — Builder: 採購助理 — Phase 6 B12b（前端純 API 接線 + Vite proxy）",
     "next_role": "Tester",
     "prompts_directory_path": "prompts",
-    "evidence_log_chars": 7506
+    "evidence_log_chars": 8009
   }
 }

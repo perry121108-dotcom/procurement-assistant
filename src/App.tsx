@@ -1,26 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { LeadTimeParam, Project, ViewKey } from './types';
-import { INITIAL_PROJECTS } from './data/seed';
 import { DEFAULT_LEAD_PARAMS, DEFAULT_REMINDER_LEAD_DAYS } from './data/leadtime';
-import {
-  addStage,
-  addTask,
-  deleteProject,
-  deleteStage,
-  deleteTask,
-  makeProject,
-  renameProject,
-  renameStage,
-  renameTask,
-  setTaskRemark,
-  setTaskStatus,
-  type NewProjectInput,
-} from './lib/projects';
-import type { BoardActions } from './views/board/TrackingTable';
+import type { NewProjectInput } from './lib/projects';
 import { downloadWeeklyReport } from './lib/exportExcel';
 import { buildNotifications } from './lib/notifications';
 import { createLocalStorageStore, STATE_VERSION } from './lib/store';
 import { today as systemToday } from './lib/dates';
+import * as api from './lib/apiClient';
+import type { BoardActions } from './views/board/TrackingTable';
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
 import Toast from './components/Toast';
@@ -33,40 +20,60 @@ const ACCENT = '#2563eb';
 const SHOW_FOCUS = true;
 
 const store = createLocalStorageStore();
-const persisted = store.load();
+const prefs = store.load();
 
 export default function App() {
-  const [projects, setProjects] = useState<Project[]>(persisted?.projects ?? INITIAL_PROJECTS);
-  const [reminderLeadDays, setReminderLeadDays] = useState<number>(persisted?.reminderLeadDays ?? DEFAULT_REMINDER_LEAD_DAYS);
-  const [leadTimeParams, setLeadTimeParams] = useState<LeadTimeParam[]>(persisted?.leadTimeParams ?? DEFAULT_LEAD_PARAMS);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [reminderLeadDays, setReminderLeadDays] = useState(prefs?.reminderLeadDays ?? DEFAULT_REMINDER_LEAD_DAYS);
+  const [leadTimeParams, setLeadTimeParams] = useState<LeadTimeParam[]>(prefs?.leadTimeParams ?? DEFAULT_LEAD_PARAMS);
   const [view, setView] = useState<ViewKey>('dashboard');
   const [query, setQuery] = useState('');
   const [toast, setToast] = useState('');
   const [modal, setModal] = useState(false);
   const [highlight, setHighlight] = useState<string | null>(null);
 
+  const refresh = useCallback(async () => {
+    try {
+      setProjects(await api.getProjects());
+      setError('');
+    } catch {
+      setError('無法連線後端 API（請確認伺服器執行中：npm run server）');
+    }
+  }, []);
+
   useEffect(() => {
-    store.save({ version: STATE_VERSION, projects, reminderLeadDays, leadTimeParams });
-  }, [projects, reminderLeadDays, leadTimeParams]);
+    void refresh().finally(() => setLoading(false));
+  }, [refresh]);
+
+  useEffect(() => {
+    store.save({ version: STATE_VERSION, reminderLeadDays, leadTimeParams });
+  }, [reminderLeadDays, leadTimeParams]);
 
   const todayStr = systemToday();
   const notifications = buildNotifications(projects, { today: todayStr, reminderLeadDays });
 
-  const actions: BoardActions = {
-    setStatus: (pid, tid, v) => setProjects((ps) => setTaskStatus(ps, pid, tid, v, systemToday())),
-    setRemark: (pid, tid, v) => setProjects((ps) => setTaskRemark(ps, pid, tid, v)),
-    renameTask: (pid, tid, name) => setProjects((ps) => renameTask(ps, pid, tid, name)),
-    deleteTask: (pid, tid) => setProjects((ps) => deleteTask(ps, pid, tid)),
-    addTask: (pid, stageIndex) => setProjects((ps) => addTask(ps, pid, stageIndex)),
-    renameProject: (pid, name) => setProjects((ps) => renameProject(ps, pid, name)),
-    deleteProject: (pid) => setProjects((ps) => deleteProject(ps, pid)),
-    addStage: (pid) => setProjects((ps) => addStage(ps, pid)),
-    renameStage: (pid, stageIndex, name) => setProjects((ps) => renameStage(ps, pid, stageIndex, name)),
-    deleteStage: (pid, stageIndex) => setProjects((ps) => deleteStage(ps, pid, stageIndex)),
+  const run = (op: Promise<unknown>): void => {
+    void op.then(refresh).catch(() => setError('操作失敗，請重試'));
   };
 
-  const createProject = (input: NewProjectInput) => {
-    setProjects((ps) => [...ps, makeProject(input)]);
+  const actions: BoardActions = {
+    setStatus: (pid, tid, v) => run(api.patchTask(pid, tid, { status: v })),
+    setRemark: (pid, tid, v) => run(api.patchTask(pid, tid, { remark: v })),
+    renameTask: (pid, tid, name) => run(api.patchTask(pid, tid, { name })),
+    deleteTask: (pid, tid) => run(api.deleteTask(pid, tid)),
+    addTask: (pid, stageName) => run(api.addTask(pid, stageName)),
+    renameProject: (pid, name) => run(api.renameProject(pid, name)),
+    deleteProject: (pid) => run(api.deleteProject(pid)),
+    addStage: (pid) => run(api.addStage(pid)),
+    renameStage: (pid, from, to) => run(api.renameStage(pid, from, to)),
+    deleteStage: (pid, name) => run(api.deleteStage(pid, name)),
+  };
+
+  const createProject = async (input: NewProjectInput) => {
+    await api.createProject(input);
+    await refresh();
     setModal(false);
     setView('dashboard');
     setToast(`已新增專案「${input.name}」`);
@@ -110,31 +117,40 @@ export default function App() {
         />
 
         <div id="scroll-area" className="flex-1 overflow-y-auto px-7 py-5">
-          {view === 'dashboard' && (
-            <Dashboard
-              projects={projects}
-              actions={actions}
-              highlightId={highlight}
-              showFocus={SHOW_FOCUS}
-              onJump={jumpTo}
-              today={todayStr}
-              reminderLeadDays={reminderLeadDays}
-              query={query}
-            />
+          {error && (
+            <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[13px] font-medium text-rose-700">{error}</div>
           )}
-          {view === 'calendar' && (
-            <CalendarView accent={ACCENT} projects={projects} today={todayStr} reminderLeadDays={reminderLeadDays} />
-          )}
-          {view === 'config' && (
-            <LeadTimeView
-              accent={ACCENT}
-              params={leadTimeParams}
-              reminderLeadDays={reminderLeadDays}
-              onChangeDays={changeLeadDays}
-              onChangeRemind={setReminderLeadDays}
-              onReset={resetLeadTime}
-              onSave={() => setToast('時效參數已儲存 ✓')}
-            />
+          {loading ? (
+            <div className="grid h-40 place-items-center text-[13px] text-slate-400">載入中…</div>
+          ) : (
+            <>
+              {view === 'dashboard' && (
+                <Dashboard
+                  projects={projects}
+                  actions={actions}
+                  highlightId={highlight}
+                  showFocus={SHOW_FOCUS}
+                  onJump={jumpTo}
+                  today={todayStr}
+                  reminderLeadDays={reminderLeadDays}
+                  query={query}
+                />
+              )}
+              {view === 'calendar' && (
+                <CalendarView accent={ACCENT} projects={projects} today={todayStr} reminderLeadDays={reminderLeadDays} />
+              )}
+              {view === 'config' && (
+                <LeadTimeView
+                  accent={ACCENT}
+                  params={leadTimeParams}
+                  reminderLeadDays={reminderLeadDays}
+                  onChangeDays={changeLeadDays}
+                  onChangeRemind={setReminderLeadDays}
+                  onReset={resetLeadTime}
+                  onSave={() => setToast('時效參數已儲存 ✓')}
+                />
+              )}
+            </>
           )}
         </div>
       </div>

@@ -12,3 +12,6 @@ prisma/dev.db*
 
 # design reference bundle (kept locally, not part of app source)
 design_handoff_procurement_assistant-*.zip
+
+# transient local logs
+shared/_*.log

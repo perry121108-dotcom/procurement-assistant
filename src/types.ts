@@ -94,9 +94,9 @@ export interface LeadTimeParam {
   days: number;
 }
 
+/** Locally persisted UI preferences (board data lives on the server). */
 export interface PersistedState {
   version: number;
-  projects: Project[];
   reminderLeadDays: number;
   leadTimeParams?: LeadTimeParam[];
 }

@@ -19,10 +19,10 @@ export function deserialize(raw: string): PersistedState | null {
   try {
     const parsed = JSON.parse(raw) as Partial<PersistedState>;
     if (!parsed || typeof parsed !== 'object') return null;
-    if (parsed.version !== STATE_VERSION || !Array.isArray(parsed.projects)) return null;
+    if (parsed.version !== STATE_VERSION) return null;
     const lead = typeof parsed.reminderLeadDays === 'number' ? parsed.reminderLeadDays : DEFAULT_REMINDER_LEAD_DAYS;
     const params = Array.isArray(parsed.leadTimeParams) ? parsed.leadTimeParams : undefined;
-    return { version: STATE_VERSION, projects: parsed.projects, reminderLeadDays: lead, leadTimeParams: params };
+    return { version: STATE_VERSION, reminderLeadDays: lead, leadTimeParams: params };
   } catch {
     return null;
   }

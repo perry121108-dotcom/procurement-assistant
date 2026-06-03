@@ -97,7 +97,15 @@
 
 ### Phase 6 — 後端升級（P2）
 - [x] **B11** Node+TS + SQLite + Prisma 實作 PDF 三表（Project / Project_Task / System_Reminder）
-- [/] **B12** 前端改接 API（取代 localStorage）— 分 B12a 後端對等 / B12b 前端接線
+- [x] **B12** 前端改接 API（取代 localStorage）— B12a 後端對等 / B12b 前端接線
+
+- [x] ARCH_PLAN phase-6-b12b-frontend-api: 前端純 API 接線 —
+  新增 `src/lib/apiClient.ts`（`fetch` 包裝全端點，相對 `/api`，dev 由 Vite proxy 轉 :5181）；
+  `vite.config.ts` 加 `server.proxy '/api' → http://localhost:5181`；
+  `App.tsx` 改 async：啟動 `getProjects()` 載入（loading/error 狀態），各 BoardAction 改呼叫 apiClient 後 `refresh()`；
+  看板資料不再進 localStorage（改 API 為單一真實來源），`Store`/`PersistedState` 改只存 UI 偏好（reminderLeadDays / leadTimeParams）；
+  `BoardActions` 的 stage 操作改以 stageName 定位（對應後端）。今日焦點/通知仍由前端依 projects 計算。
+  測試新增 `tests/apiClient.test.ts`（stub fetch 驗 URL/method/body），更新 store.test。幾何：apiClient 全為單行 arrow 守約束。
 - [ ] **B13** Server 端週報（exceljs）　- [ ] **B14** 認證/多人
 
 - [x] ARCH_PLAN phase-6-b12a-api-parity: 後端補齊 CRUD 對等端點以支援純 API 前端 —

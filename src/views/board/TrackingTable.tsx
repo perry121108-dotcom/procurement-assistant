@@ -9,12 +9,12 @@ export interface BoardActions {
   setRemark: (pid: string, tid: string, remark: string) => void;
   renameTask: (pid: string, tid: string, name: string) => void;
   deleteTask: (pid: string, tid: string) => void;
-  addTask: (pid: string, stageIndex: number) => void;
+  addTask: (pid: string, stageName: string) => void;
   renameProject: (pid: string, name: string) => void;
   deleteProject: (pid: string) => void;
   addStage: (pid: string) => void;
-  renameStage: (pid: string, stageIndex: number, name: string) => void;
-  deleteStage: (pid: string, stageIndex: number) => void;
+  renameStage: (pid: string, fromName: string, toName: string) => void;
+  deleteStage: (pid: string, stageName: string) => void;
 }
 
 interface Props {
@@ -109,7 +109,7 @@ function StageCell({ p, stageIndex, name, count, actions }: { p: Project; stageI
           <div className="text-[10px] font-bold text-slate-300">STAGE {stageIndex + 1}</div>
           <button
             onClick={() => {
-              if (confirm(`刪除階段「${name}」及其任務？`)) actions.deleteStage(p.id, stageIndex);
+              if (confirm(`刪除階段「${name}」及其任務？`)) actions.deleteStage(p.id, name);
             }}
             className="opacity-0 transition group-hover/stage:opacity-100 text-[12px] text-slate-300 hover:text-rose-500"
             title="刪除階段"
@@ -119,14 +119,14 @@ function StageCell({ p, stageIndex, name, count, actions }: { p: Project; stageI
         </div>
         <InlineText
           value={name}
-          onCommit={(v) => actions.renameStage(p.id, stageIndex, v)}
+          onCommit={(v) => actions.renameStage(p.id, name, v)}
           className="mt-0.5 block text-[13px] font-bold leading-snug text-slate-700"
         />
         <div className="mt-1.5 inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-white px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-400 ring-1 ring-slate-200">
           {count} 任務
         </div>
         <button
-          onClick={() => actions.addTask(p.id, stageIndex)}
+          onClick={() => actions.addTask(p.id, name)}
           className="mt-2 block text-[11.5px] font-semibold text-blue-500 hover:text-blue-600"
         >
           ＋ 新增任務

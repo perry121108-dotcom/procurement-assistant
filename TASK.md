@@ -34,6 +34,11 @@
 
 ---
 
+### Fixes
+- [x] ARCH_PLAN fix-project-menu-overlap: 專案 kebab 選單改用 React `createPortal` 渲染到 body +
+  `position:fixed`（依按鈕 getBoundingClientRect 定位），跳出 `<table>` sticky 儲存格的 stacking context，
+  解決下拉選單與相鄰階段欄文字重疊。僅改 `src/views/board/TrackingTable.tsx`（.tsx）。
+
 ## PM Roadmap（PM 評估排序，詳見 `shared/pm_out.json`）
 
 > 優先序原則：錨定核心價值鏈「資料一致性 → 防呆提醒 → 一鍵真實週報」。

@@ -4,9 +4,9 @@
     "bootstrapped_at": "2026-06-02T11:35:00.804Z"
   },
   "latest_compiled_payload": {
-    "compiled_at": "2026-06-03T12:02:21.483Z",
+    "compiled_at": "2026-06-03T12:10:59.638Z",
     "gate_role": "Builder",
-    "source_section": "2026-06-03T12:02:21.331Z — Builder: 採購助理 — Phase 6 B14（本地帳密認證 + session cookie 守衛）",
+    "source_section": "2026-06-03T12:10:59.470Z — Builder: 採購助理 — fix: 專案選單 portal 修重疊",
     "next_role": "Tester",
     "prompts_directory_path": "prompts",
     "evidence_log_chars": 9183

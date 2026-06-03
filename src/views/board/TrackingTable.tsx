@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Project, StatusKey } from '../../types';
 import StatusSelect from '../../components/StatusSelect';
 import RemarksCell from '../../components/RemarksCell';
@@ -39,50 +40,66 @@ function Dots() {
 
 function ProjectMenu({ p, actions }: { p: Project; actions: BoardActions }) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState({ top: 0, left: 0 });
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  const toggle = () => {
+    const r = btnRef.current?.getBoundingClientRect();
+    if (r) setPos({ top: r.bottom + 4, left: r.left });
+    setOpen((o) => !o);
+  };
+
   useEffect(() => {
     if (!open) return;
     const h = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+      const t = e.target as Node;
+      if (!menuRef.current?.contains(t) && !btnRef.current?.contains(t)) setOpen(false);
     };
     document.addEventListener('mousedown', h);
     return () => document.removeEventListener('mousedown', h);
   }, [open]);
 
   return (
-    <div className="relative" ref={ref}>
-      <button onClick={() => setOpen((o) => !o)} className="grid h-6 w-6 place-items-center rounded text-slate-400 hover:bg-white hover:text-slate-600">
+    <>
+      <button ref={btnRef} onClick={toggle} className="grid h-6 w-6 place-items-center rounded text-slate-400 hover:bg-white hover:text-slate-600">
         <Dots />
       </button>
-      {open && (
-        <div className="absolute left-7 top-0 z-30 w-40 rounded-xl bg-white p-1.5 text-left shadow-xl ring-1 ring-slate-900/10 animate-[pop_.12s_ease-out]">
-          <div className="px-2 pb-1 pt-0.5 text-[10px] font-semibold uppercase text-slate-400">專案名稱</div>
-          <InlineText
-            value={p.name}
-            onCommit={(v) => actions.renameProject(p.id, v)}
-            className="mx-1 block rounded px-1.5 py-1 text-[13px] font-medium text-slate-700 hover:bg-slate-50"
-          />
-          <button
-            onClick={() => {
-              actions.addStage(p.id);
-              setOpen(false);
-            }}
-            className="mt-1 flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-slate-600 hover:bg-slate-50"
+      {open &&
+        createPortal(
+          <div
+            ref={menuRef}
+            style={{ position: 'fixed', top: pos.top, left: pos.left }}
+            className="z-[100] w-44 rounded-xl bg-white p-1.5 text-left shadow-xl ring-1 ring-slate-900/10 animate-[pop_.12s_ease-out]"
           >
-            ＋ 新增階段
-          </button>
-          <button
-            onClick={() => {
-              if (confirm(`確定刪除專案「${p.name}」？`)) actions.deleteProject(p.id);
-              setOpen(false);
-            }}
-            className="flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-rose-600 hover:bg-rose-50"
-          >
-            🗑 刪除專案
-          </button>
-        </div>
-      )}
-    </div>
+            <div className="px-2 pb-1 pt-0.5 text-[10px] font-semibold uppercase text-slate-400">專案名稱</div>
+            <InlineText
+              value={p.name}
+              onCommit={(v) => actions.renameProject(p.id, v)}
+              className="mx-1 block rounded px-1.5 py-1 text-[13px] font-medium text-slate-700 hover:bg-slate-50"
+            />
+            <button
+              onClick={() => {
+                actions.addStage(p.id);
+                setOpen(false);
+              }}
+              className="mt-1 flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-slate-600 hover:bg-slate-50"
+            >
+              ＋ 新增階段
+            </button>
+            <button
+              onClick={() => {
+                if (confirm(`確定刪除專案「${p.name}」？`)) actions.deleteProject(p.id);
+                setOpen(false);
+              }}
+              className="flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-rose-600 hover:bg-rose-50"
+            >
+              🗑 刪除專案
+            </button>
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }
 
